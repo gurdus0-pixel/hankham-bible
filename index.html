@@ -2184,7 +2184,7 @@ body.tts-bar-on .toast{bottom:calc(186px + env(safe-area-inset-bottom));}
         tts.warned = true;
         ttsToast('음성이 들리지 않으면 기기의 음성 설정을 확인하거나 사파리/크롬에서 열어 보세요.');
       }
-    }, 2600);
+    }, 4500);
   }
   function ttsRestartSameVerse(){
     if (!tts.active) return;
@@ -2312,6 +2312,7 @@ body.tts-bar-on .toast{bottom:calc(186px + env(safe-area-inset-bottom));}
     var didPause = false;
     try { didPause = !!(TTS_OK && synth.paused); } catch (e) {}
     if (didPause){
+      tts.playing = true; /* resume 뒤에는 onstart가 다시 오지 않으므로 재생 중으로 표시 */
       try { synth.resume(); } catch (e) {}
       ttsUpdateBar();
     } else {
