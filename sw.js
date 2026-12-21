@@ -3,7 +3,7 @@
    - fetch 시 캐시 우선(Cache-First)으로 응답 → 비행기 모드/오프라인에서도 성경 전체 열람
    - 모든 경로는 상대 경로(./)만 사용 → GitHub Pages 하위 경로(https://<user>.github.io/<repo>/)에서도 동작
 */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'hankham-bible-' + VERSION;
 
 /* 캐시할 정적 파일 목록 (상대 경로) */
