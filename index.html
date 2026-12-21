@@ -8,9 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="한캄성경">
+<meta name="hankham-version" content="3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest?v=3">
 <title>한캄성경</title>
 <style>
 /*
@@ -260,7 +261,7 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
 }
 .pagenav-in{
   max-width:960px; margin:0 auto; padding:6px 10px;
-  display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:6px;
+  display:grid; grid-template-columns:1fr auto auto 1fr; align-items:center; gap:6px;
 }
 .pagebtn{
   min-height:48px; border:0; background:transparent; border-radius:12px;
@@ -560,6 +561,77 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
 .intro-text .qline{display:block;}
 .intro-text .qline + .qline{margin-top:.55em;}
 .intro-text.kh{font-family:var(--khmer); font-size:16px; line-height:2.05; text-align:left; color:var(--ink-soft);}
+
+/* ===== 읽어주기 (Web Speech API TTS) ===== */
+.verse .vn{cursor:pointer;}
+.verse.tts-reading{background:var(--sel); box-shadow:inset 3px 0 0 var(--accent);}
+.verse.tts-reading .vn{background:var(--accent); color:var(--accent-ink); border-radius:4px; padding:0 .12em;}
+.listen-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:44px; padding:0 16px; border:1px solid var(--hair); border-radius:999px;
+  background:var(--paper-2); color:var(--ink); font-family:var(--ui);
+  font-size:14.5px; font-weight:600; white-space:nowrap;
+}
+.listen-btn:active{background:var(--paper-3);}
+.listen-btn svg{color:var(--accent); flex:0 0 auto;}
+.chapter-head .listen-btn{margin-top:12px;}
+.chapter-foot{display:flex; justify-content:center; padding:20px 0 4px;}
+.tts-toggle[aria-pressed="true"]{color:var(--accent); background:var(--sel);}
+.ttsbar{
+  position:fixed; left:0; right:0; bottom:calc(61px + env(safe-area-inset-bottom));
+  z-index:56; background:var(--paper); border-top:1px solid var(--hair);
+  box-shadow:0 -8px 20px rgba(40,28,12,.12);
+}
+.ttsbar-in{max-width:960px; margin:0 auto; padding:6px 10px 8px;}
+.tts-row{display:flex; align-items:center; gap:4px;}
+.tts-btn{
+  width:44px; height:44px; flex:0 0 44px; display:inline-flex; align-items:center; justify-content:center;
+  border:0; border-radius:999px; background:transparent; color:var(--ink);
+}
+.tts-btn:active{background:var(--sel);}
+.tts-btn:disabled{opacity:.35; cursor:default;}
+.tts-btn.tts-play{width:48px; height:48px; flex-basis:48px; background:var(--accent); color:var(--accent-ink);}
+.tts-btn.tts-play:active{filter:brightness(.93); background:var(--accent);}
+.tts-btn.tts-close{color:var(--ink-soft);}
+.tts-info{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; justify-content:center; padding:0 4px; line-height:1.25;}
+.tts-where{font-family:var(--serif); font-size:15.5px; font-weight:600; letter-spacing:.02em; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.tts-state{font-family:var(--ui); font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.tts-sub{margin-top:4px; gap:6px; flex-wrap:nowrap;}
+.tts-chip{
+  min-height:38px; padding:0 10px; flex:0 0 auto; border:1px solid var(--hair); border-radius:999px;
+  background:var(--paper-2); color:var(--ink-soft); font-family:var(--ui); font-size:12.5px; font-weight:600;
+  white-space:nowrap;
+}
+.tts-chip:active{background:var(--paper-3);}
+.tts-chip[aria-pressed="true"]{border-color:var(--accent); color:var(--accent); background:var(--paper);}
+.tts-voice{flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:4px; justify-content:flex-end;}
+.tts-voice-lbl{font-family:var(--ui); font-size:11.5px; color:var(--muted); flex:0 0 auto;}
+.tts-voice select{
+  flex:1 1 auto; min-width:0; max-width:200px; height:38px; padding:0 8px;
+  border:1px solid var(--hair); border-radius:999px; background:var(--paper-2);
+  font-family:var(--ui); font-size:12.5px; font-weight:600; color:var(--ink);
+}
+.ttsbar .ic-play{display:none;}
+.ttsbar:not(.playing) .ic-play{display:block;}
+.ttsbar:not(.playing) .ic-pause{display:none;}
+body.tts-bar-on #reader{padding-bottom:calc(232px + env(safe-area-inset-bottom));}
+.toast{
+  position:fixed; left:50%; bottom:calc(80px + env(safe-area-inset-bottom)); transform:translate(-50%, 8px);
+  z-index:300; max-width:min(92vw, 440px); width:max-content; padding:10px 16px; border-radius:12px;
+  background:var(--ink); color:var(--paper); font-family:var(--ui); font-size:14px; line-height:1.5;
+  text-align:center; opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease;
+}
+.toast.show{opacity:.94; transform:translate(-50%, 0);}
+body.tts-bar-on .toast{bottom:calc(186px + env(safe-area-inset-bottom));}
+@media (min-width: 960px){
+  .ttsbar{left:292px;}
+  .ttsbar-in{max-width:980px;}
+}
+@media (min-width: 1240px){ .ttsbar-in{max-width:1040px;} }
+@media (max-width: 380px){
+  .tts-voice-lbl{display:none;}
+  .tts-chip{padding:0 8px; font-size:12px;}
+}
 </style>
 </head>
 <body>
@@ -605,12 +677,52 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
       <span>이전 장</span>
     </button>
     <button type="button" class="pagebtn center" id="btnChap" aria-label="장 선택">1 / 50</button>
+    <button type="button" class="iconbtn tts-toggle" id="btnTTS" aria-pressed="false" aria-label="읽어주기: 이 장을 소리로 듣기">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13L7.2 14.5H4z"/><path d="M15.4 9.2a3.9 3.9 0 0 1 0 5.6"/><path d="M18 6.8a7.3 7.3 0 0 1 0 10.4"/></svg>
+    </button>
     <button type="button" class="pagebtn right" id="btnNext">
       <span>다음 장</span>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
     </button>
   </div>
 </nav>
+
+<!-- 읽어주기 미니 오디오 컨트롤 바 (재생 중에만 표시) -->
+<div class="ttsbar" id="ttsBar" role="region" aria-label="읽어주기 조절" hidden>
+  <div class="ttsbar-in">
+    <div class="tts-row tts-main">
+      <button type="button" class="tts-btn" id="ttsPrev" aria-label="이전 절">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6.5 9.5 12 18 17.5z" fill="currentColor" stroke="none"/><path d="M6 6v12"/></svg>
+      </button>
+      <button type="button" class="tts-btn tts-play" id="ttsPlay" aria-label="일시정지">
+        <svg class="ic-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z"/></svg>
+        <svg class="ic-pause" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M8.5 5.8v12.4M15.5 5.8v12.4"/></svg>
+      </button>
+      <button type="button" class="tts-btn" id="ttsNext" aria-label="다음 절">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6.5 14.5 12 6 17.5z" fill="currentColor" stroke="none"/><path d="M18 6v12"/></svg>
+      </button>
+      <div class="tts-info">
+        <span class="tts-where" id="ttsWhere">창세기 1장 · 1절</span>
+        <span class="tts-state" id="ttsState" role="status" aria-live="polite"></span>
+      </div>
+      <button type="button" class="tts-btn tts-close" id="ttsClose" aria-label="읽어주기 정지하고 닫기">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="tts-row tts-sub">
+      <button type="button" class="tts-chip" id="ttsRate" aria-label="읽기 속도 바꾸기">속도 1.0x</button>
+      <button type="button" class="tts-chip" id="ttsLang" aria-label="읽을 언어: 한국어. 눌러서 바꾸기">한국어</button>
+      <button type="button" class="tts-chip" id="ttsAuto" aria-pressed="true" aria-label="다음 장 이어읽기">이어읽기</button>
+      <label class="tts-voice" for="ttsVoice">
+        <span class="tts-voice-lbl">음성</span>
+        <select id="ttsVoice" aria-label="읽어주는 음성 고르기"></select>
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- 안내 말풍선 (지원하지 않는 브라우저·크메르어 음성 안내 등) -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- 책·장 찾기 -->
 <div class="sheet" id="sheetPicker" role="dialog" aria-modal="true" aria-label="책과 장 찾기" aria-hidden="true">
@@ -705,6 +817,12 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
       <div class="vs-top" style="padding:0 0 6px">
         <p class="vs-ref" id="vsRef"></p>
         <p class="vs-text" id="vsText"></p>
+      </div>
+      <div class="vs-sec" style="padding:8px 0 4px">
+        <button type="button" class="btn wide" id="vsListen">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13L7.2 14.5H4z"/><path d="M15.4 9.2a3.9 3.9 0 0 1 0 5.6"/><path d="M18 6.8a7.3 7.3 0 0 1 0 10.4"/></svg>
+          <span>이 절부터 읽어주기</span>
+        </button>
       </div>
       <div class="vs-sec" style="padding:8px 0 4px">
         <div class="vs-label">형광펜</div>
@@ -1067,7 +1185,7 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
     if (mk && mk.bm) cls += ' bm';
     var punct = ko.charAt(0) === '.';
     var h = '<div class="' + cls + '" id="v-' + label + '" data-v="' + label + '">';
-    h += '<span class="vn' + (punct ? ' punct' : '') + '">' + escHtml(disp) + '</span>';
+    h += '<span class="vn' + (punct ? ' punct' : '') + '" title="눌러서 이 절부터 읽어주기">' + escHtml(disp) + '</span>';
     h += '<span class="vlines">';
     if (ko && readMode !== 'kh') h += '<span class="vt ko"><span class="vtx">' + nbHtml(ko) + '</span></span>';
     if (kh && readMode !== 'ko') h += '<span class="vt kh"><span class="vtx">' + nbHtml(kh) + '</span></span>';
@@ -1087,7 +1205,7 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
     $('#btnChap').textContent = state.ch + ' / ' + b.c.length;
     var marks = collectMarks();
     var html = '<article class="chapter">';
-    html += '<header class="chapter-head"><h1 class="book-title">' + escHtml(b.n) + '</h1><div class="ch-line">' + state.ch + '장</div></header>';
+    html += '<header class="chapter-head"><h1 class="book-title">' + escHtml(b.n) + '</h1><div class="ch-line">' + state.ch + '장</div>' + listenBtnHtml('이 장 읽어주기') + '</header>';
     html += '<div class="verses" id="verses">';
     var shown = 0;
     for (var i = 0; i < chArr.length; i++){
@@ -1100,7 +1218,7 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
       shown++;
     }
     if (!shown) html += '<div class="empty">이 장에는 표시할 절이 없습니다.</div>';
-    html += '</div></article>';
+    html += '</div><div class="chapter-foot">' + listenBtnHtml('이 장 읽어주기') + '</div></article>';
     $('#reader').innerHTML = html;
 
     var prev = neighborChapter(-1), next = neighborChapter(1);
@@ -1116,6 +1234,7 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
     updateMarkBadge(marks);
     setLastCh(state.book, state.ch);
     ssset('hkb:pos', state.book + ':' + state.ch + ':' + (opts.verse || ''));
+    ttsAfterRender();
   }
 
   function resolveVerseRow(chArr, want){
@@ -1166,6 +1285,9 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
   function goTo(bi, ch, verse){
     if (!BOOKS[bi]) return;
     if (ch < 1 || ch > BOOKS[bi].c.length) return;
+    var keepTts = ttsKeepOnNav;
+    ttsKeepOnNav = false;
+    if (!keepTts) ttsStopIfActive();
     if (verse){
       var row = resolveVerseRow(BOOKS[bi].c[ch - 1], verse);
       if (row){
@@ -1526,12 +1648,29 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
 
     /* 본문 절 누르기 */
     $('#reader').addEventListener('click', function(e){
+      var play = e.target.closest ? e.target.closest('[data-tts-start]') : null;
+      if (play){ startTTS(state.book, state.ch, null); return; }
       var el = e.target.closest ? e.target.closest('.verse') : null;
       if (!el) return;
       var sel = window.getSelection ? window.getSelection() : null;
       if (sel && !sel.isCollapsed && sel.toString().trim()) return;
+      if (e.target.closest('.vn')){ startTTS(state.book, state.ch, el.dataset.v); return; }
       openVerseSheet(state.book, state.ch, el.dataset.v);
     });
+
+    /* 읽어주기 컨트롤 */
+    $('#btnTTS').addEventListener('click', ttsToggleFromButton);
+    $('#ttsPlay').addEventListener('click', ttsTogglePlay);
+    $('#ttsPrev').addEventListener('click', function(){ ttsStep(-1); });
+    $('#ttsNext').addEventListener('click', function(){ ttsStep(1); });
+    $('#ttsClose').addEventListener('click', function(){ ttsStop(); });
+    $('#ttsRate').addEventListener('click', ttsCycleRate);
+    $('#ttsLang').addEventListener('click', ttsToggleLang);
+    $('#ttsAuto').addEventListener('click', ttsToggleAuto);
+    $('#ttsVoice').addEventListener('change', ttsOnVoiceChange);
+    window.addEventListener('pagehide', ttsHardStop);
+    window.addEventListener('beforeunload', ttsHardStop);
+    window.addEventListener('pageshow', function(e){ if (e && e.persisted && !tts.active) ttsHideBar(); });
 
     /* 시트 공통 닫기 */
     $$('.sheet').forEach(function(sheet){
@@ -1605,6 +1744,12 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
     });
 
     /* 절 동작 시트 */
+    $('#vsListen').addEventListener('click', function(){
+      if (!activeVerse) return;
+      var av = activeVerse;
+      closeAllSheets();
+      startTTS(av.b, av.c, av.v);
+    });
     $('#vsSwatches').addEventListener('click', function(e){
       var b = e.target.closest('.swatch'); if (!b || !activeVerse) return;
       var col = b.dataset.hl;
@@ -1665,11 +1810,595 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
     });
   }
 
+  /* ===== 읽어주기 (Web Speech API TTS · 절 단위 순차 재생) =====
+     iOS Safari에서 긴 글을 한 번에 읽히면 중간에 끊기는 버그가 있어
+     절(필요하면 문장) 단위로 Utterance를 나누어 순서대로 재생한다.
+     재생 중인 절은 .tts-reading으로 강조하고 화면 밖이면 부드럽게 스크롤한다. */
+  var TTS_RATES = [0.8, 1.0, 1.2, 1.5];
+  var synth = null;
+  var TTS_OK = false;
+  try {
+    if (window && window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined') {
+      synth = window.speechSynthesis;
+      TTS_OK = true;
+    }
+  } catch (e) { TTS_OK = false; }
+
+  var tts = {
+    active: false, paused: false, playing: false,
+    book: 0, ch: 1, pos: 0, rows: [],
+    chunks: [], chunkIdx: 0, utterance: null,
+    token: 0, watchTimer: 0, toastTimer: 0, warned: false, justCanceled: false,
+    lang: sget('hkb:ttsLang') === 'kh' ? 'kh' : 'ko',
+    rate: 1.0,
+    autoNext: sget('hkb:ttsAuto') !== '0',
+    voice: { ko: sget('hkb:ttsVoice:ko') || '', kh: sget('hkb:ttsVoice:kh') || '' },
+    voices: []
+  };
+  (function(){
+    var r = parseFloat(sget('hkb:ttsRate'));
+    for (var i = 0; i < TTS_RATES.length; i++){ if (TTS_RATES[i] === r) tts.rate = r; }
+  })();
+  var ttsKeepOnNav = false; /* 자동 다음 장 이동 때 goTo가 재생을 멈추지 않도록 */
+
+  function ttsEl(id){ return document.getElementById(id); }
+  function ttsToast(msg){
+    var el = ttsEl('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(tts.toastTimer);
+    tts.toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 3800);
+  }
+  function ttsUnsupportedNotice(){
+    ttsToast('사파리/크롬에서 열면 읽어주기를 사용할 수 있어요.');
+  }
+
+  /* --- 음성 목록과 자동 선택 (로컬 ko-KR 우선) --- */
+  function ttsNormalizeLang(v){
+    try { return String(v.lang || '').replace(/_/g, '-').toLowerCase(); } catch (e) { return ''; }
+  }
+  function ttsLangPrefix(lang){ return lang === 'kh' ? 'km' : 'ko'; }
+  function ttsAllVoices(){
+    var out = [];
+    if (!TTS_OK) return out;
+    try {
+      var arr = synth.getVoices ? synth.getVoices() : [];
+      for (var i = 0; arr && i < arr.length; i++) out.push(arr[i]);
+    } catch (e) {}
+    return out;
+  }
+  function ttsVoiceScore(v, lang){
+    var l = ttsNormalizeLang(v), p = ttsLangPrefix(lang), score = 0;
+    if (l === p || l.indexOf(p + '-') === 0) score += 4;
+    if (lang === 'ko' && l === 'ko-kr') score += 2;
+    if (lang === 'kh' && l === 'km-kh') score += 2;
+    if (v && v.localService) score += 3;
+    if (v && v.default) score += 1;
+    var n = String((v && v.name) || '').toLowerCase();
+    if (n.indexOf('espeak') >= 0 || n.indexOf('compact') >= 0 || n.indexOf('placeholder') >= 0) score -= 4;
+    if (/premium|enhanced|yuna|유나|siri/.test(n)) score += 1;
+    return score;
+  }
+  function ttsVoicesFor(lang){
+    var p = ttsLangPrefix(lang), list = [];
+    for (var i = 0; i < tts.voices.length; i++){
+      var l = ttsNormalizeLang(tts.voices[i]);
+      if (l === p || l.indexOf(p + '-') === 0) list.push(tts.voices[i]);
+    }
+    list.sort(function(a, b){ return ttsVoiceScore(b, lang) - ttsVoiceScore(a, lang); });
+    return list;
+  }
+  function ttsPickVoice(lang){
+    var list = ttsVoicesFor(lang);
+    if (!list.length) return null;
+    var want = tts.voice[lang];
+    if (want){
+      for (var i = 0; i < list.length; i++){
+        if (list[i].voiceURI === want || list[i].name === want) return list[i];
+      }
+    }
+    return list[0];
+  }
+  function ttsHasVoice(lang){ return ttsVoicesFor(lang).length > 0; }
+  function ttsRefreshVoices(){
+    tts.voices = ttsAllVoices();
+    ttsRenderVoiceSelect();
+  }
+  function ttsRenderVoiceSelect(){
+    var sel = ttsEl('ttsVoice');
+    var lbl = ttsEl('ttsLang');
+    if (lbl){
+      lbl.textContent = tts.lang === 'kh' ? 'ខ្មែរ' : '한국어';
+      lbl.setAttribute('aria-label', '읽을 언어: ' + (tts.lang === 'kh' ? '캄보디아어(크메르어)' : '한국어') + '. 눌러서 바꾸기');
+    }
+    if (!sel) return;
+    var list = ttsVoicesFor(tts.lang);
+    var cur = tts.voice[tts.lang] || '';
+    var html = '<option value="">자동' + (list.length ? ' (' + escHtml(list[0].name) + ')' : '') + '</option>';
+    for (var i = 0; i < list.length; i++){
+      var v = list[i];
+      var val = v.voiceURI || v.name || '';
+      html += '<option value="' + escHtml(val) + '">' + escHtml(v.name || val) + (v.lang ? ' · ' + escHtml(v.lang) : '') + '</option>';
+    }
+    if (!list.length){
+      html += '<option value="" disabled>' + (tts.lang === 'kh' ? '크메르어 음성 없음' : '한국어 음성 없음') + '</option>';
+    }
+    sel.innerHTML = html;
+    sel.value = cur;
+    if (sel.value !== cur) sel.value = '';
+  }
+
+  /* --- 본문 텍스트 · 문장 나누기 --- */
+  function ttsTextOf(row, lang){
+    if (!row) return '';
+    return String((lang === 'kh' ? row[2] : row[1]) || '').replace(/\s+/g, ' ').trim();
+  }
+  function ttsBuildRows(bi, ci, lang){
+    var rows = [], b = BOOKS[bi];
+    if (!b || !b.c[ci - 1]) return rows;
+    var chArr = b.c[ci - 1];
+    for (var i = 0; i < chArr.length; i++){
+      if (ttsTextOf(chArr[i], lang)) rows.push({ ri: i, label: String(chArr[i][0]) });
+    }
+    return rows;
+  }
+  function ttsSplitChunks(text){
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return [];
+    var MAX = 160;
+    if (s.length <= MAX) return [s];
+    /* 문장 끝(마침표·물음표·느낌표·말줄임표·크메르 마침표) 뒤에서 자른다.
+       자른 조각은 항상 원문의 부분 문자열이라 원문이 바뀌지 않는다. */
+    var bounds = [], i, j, ch;
+    for (i = 0; i < s.length; i++){
+      ch = s.charAt(i);
+      if (ch === '.' || ch === '?' || ch === '!' || ch === '…' || ch === '។' || ch === '៕'){
+        j = i + 1;
+        while (j < s.length && '”’"\'」』)'.indexOf(s.charAt(j)) >= 0) j++;
+        if (j >= s.length || s.charAt(j) === ' ') bounds.push(j);
+        i = j - 1;
+      }
+    }
+    var chunks = [], start = 0, bIdx = 0;
+    while (start < s.length){
+      while (start < s.length && s.charAt(start) === ' ') start++;
+      if (start >= s.length) break;
+      var limit = start + MAX;
+      if (limit >= s.length){ chunks.push(s.slice(start).trim()); break; }
+      while (bIdx < bounds.length && bounds[bIdx] <= start) bIdx++;
+      var cut = -1;
+      for (var q = bIdx; q < bounds.length; q++){
+        if (bounds[q] <= limit) cut = bounds[q]; else break;
+      }
+      if (cut <= start){
+        var sp = s.lastIndexOf(' ', limit);
+        cut = (sp > start + Math.floor(MAX * 0.4)) ? sp : limit;
+      }
+      var piece = s.slice(start, cut).trim();
+      if (piece) chunks.push(piece);
+      start = cut;
+    }
+    return chunks.length ? chunks : [s];
+  }
+  function ttsCurrentRow(){
+    var b = BOOKS[tts.book];
+    if (!b) return null;
+    var chArr = b.c[tts.ch - 1];
+    var item = tts.rows[tts.pos];
+    if (!chArr || !item) return null;
+    return chArr[item.ri] || null;
+  }
+  function ttsPrepareVerse(){
+    var row = ttsCurrentRow();
+    tts.chunks = ttsSplitChunks(ttsTextOf(row, tts.lang));
+    tts.chunkIdx = 0;
+  }
+  function ttsSeekLabel(label){
+    if (label === null || label === undefined) return;
+    var chArr = BOOKS[tts.book] && BOOKS[tts.book].c[tts.ch - 1];
+    if (!chArr) return;
+    var wantRi = -1;
+    for (var i = 0; i < chArr.length; i++){ if (String(chArr[i][0]) === String(label)){ wantRi = i; break; } }
+    if (wantRi < 0) return;
+    var best = tts.rows.length - 1;
+    for (var k = 0; k < tts.rows.length; k++){ if (tts.rows[k].ri >= wantRi){ best = k; break; } }
+    if (best >= 0) tts.pos = best;
+  }
+  function chapterNeighbor(bi, ci, dir){
+    var b = BOOKS[bi];
+    if (!b) return null;
+    var c = ci + dir, b2 = bi;
+    if (c < 1){ b2--; if (b2 < 0) return null; c = BOOKS[b2].c.length; }
+    else if (c > b.c.length){ b2++; if (b2 >= BOOKS.length) return null; c = 1; }
+    return { bi: b2, ch: c };
+  }
+
+  /* --- 강조와 미니 컨트롤 바 --- */
+  function ttsClearHighlight(){
+    $$('.verse.tts-reading').forEach(function(el){ el.classList.remove('tts-reading'); });
+  }
+  function ttsHighlight(){
+    ttsClearHighlight();
+    var item = tts.rows[tts.pos];
+    if (!item) return;
+    var el = document.getElementById('v-' + item.label);
+    if (!el) return;
+    el.classList.add('tts-reading');
+    try {
+      var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+      var vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
+      var out = !r || r.top < 70 || r.bottom > (vh - 170);
+      if (out && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (e) {}
+  }
+  function ttsUpdateBar(){
+    var bar = ttsEl('ttsBar');
+    if (!bar) return;
+    bar.classList.toggle('playing', !!(tts.active && !tts.paused));
+    var where = ttsEl('ttsWhere');
+    if (where){
+      var item = tts.rows[tts.pos];
+      var b = BOOKS[tts.book];
+      if (item && b && b.c[tts.ch - 1] && b.c[tts.ch - 1][item.ri]){
+        where.textContent = b.n + ' ' + tts.ch + '장 · ' + rowLabel(b.c[tts.ch - 1][item.ri]) + '절';
+      } else where.textContent = '';
+    }
+    var st = ttsEl('ttsState');
+    if (st){
+      st.textContent = !tts.active ? '' : (tts.paused ? '일시정지' : (tts.playing ? '읽는 중' : '음성 준비 중'));
+    }
+    var play = ttsEl('ttsPlay');
+    if (play) play.setAttribute('aria-label', (tts.active && !tts.paused) ? '일시정지' : '재생');
+    var rateBtn = ttsEl('ttsRate');
+    if (rateBtn) rateBtn.textContent = '속도 ' + tts.rate.toFixed(1) + 'x';
+    var autoBtn = ttsEl('ttsAuto');
+    if (autoBtn) autoBtn.setAttribute('aria-pressed', tts.autoNext ? 'true' : 'false');
+    var prevB = ttsEl('ttsPrev'), nextB = ttsEl('ttsNext');
+    if (prevB) prevB.disabled = !tts.active || !(tts.pos > 0 || chapterNeighbor(tts.book, tts.ch, -1));
+    if (nextB) nextB.disabled = !tts.active || !(tts.pos < tts.rows.length - 1 || chapterNeighbor(tts.book, tts.ch, 1));
+  }
+  function ttsShowBar(){
+    var bar = ttsEl('ttsBar');
+    if (bar) bar.hidden = false;
+    document.body.classList.add('tts-bar-on');
+    var b = ttsEl('btnTTS');
+    if (b){ b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', '읽어주기: 누르면 정지하고 닫기'); }
+    ttsRefreshVoices();
+    ttsUpdateBar();
+  }
+  function ttsHideBar(){
+    var bar = ttsEl('ttsBar');
+    if (bar){ bar.hidden = true; bar.classList.remove('playing'); }
+    document.body.classList.remove('tts-bar-on');
+    var b = ttsEl('btnTTS');
+    if (b){ b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', '읽어주기: 이 장을 소리로 듣기'); }
+  }
+  function ttsAfterRender(){
+    if (!tts.active) return;
+    if (tts.book !== state.book || tts.ch !== state.ch) return;
+    ttsHighlight();
+    ttsUpdateBar();
+  }
+
+  /* --- 재생 제어 --- */
+  function ttsCancelSpeech(){
+    if (!TTS_OK) return false;
+    try {
+      if (synth.speaking || synth.pending || synth.paused){ synth.cancel(); return true; }
+    } catch (e) {}
+    return false;
+  }
+  function ttsStop(){
+    tts.token++;
+    tts.active = false; tts.paused = false; tts.playing = false;
+    clearTimeout(tts.watchTimer);
+    ttsCancelSpeech();
+    ttsClearHighlight();
+    ttsHideBar();
+    ttsKeepOnNav = false;
+  }
+  function ttsStopIfActive(){ if (tts.active) ttsStop(); }
+  function ttsHardStop(){
+    clearTimeout(tts.watchTimer);
+    tts.token++;
+    tts.active = false; tts.playing = false;
+    try { if (TTS_OK && (synth.speaking || synth.pending)) synth.cancel(); } catch (e) {}
+  }
+  function ttsFail(msg){
+    ttsToast(msg);
+    ttsStop();
+  }
+  function ttsSpeakChunk(){
+    if (!TTS_OK || !tts.active) return;
+    if (!tts.chunks.length || tts.chunkIdx >= tts.chunks.length){
+      ttsAdvanceVerse(1, true);
+      return;
+    }
+    var text = tts.chunks[tts.chunkIdx];
+    var token = ++tts.token;
+    var u;
+    try { u = new SpeechSynthesisUtterance(text); }
+    catch (e) { ttsFail('이 브라우저에서는 읽어주기를 사용할 수 없어요. 사파리/크롬에서 열면 읽어주기를 사용할 수 있어요.'); return; }
+    u.lang = tts.lang === 'kh' ? 'km-KH' : 'ko-KR';
+    var v = ttsPickVoice(tts.lang);
+    if (v){ try { u.voice = v; } catch (e) {} }
+    u.rate = tts.rate; u.pitch = 1; u.volume = 1;
+    u.onstart = function(){
+      if (token !== tts.token) return;
+      tts.playing = true;
+      ttsUpdateBar();
+    };
+    u.onend = function(){
+      if (token !== tts.token) return;
+      tts.playing = false;
+      tts.chunkIdx++;
+      if (tts.chunkIdx < tts.chunks.length){
+        ttsSpeakChunk();
+      } else {
+        ttsAdvanceVerse(1, true);
+      }
+    };
+    u.onerror = function(ev){
+      if (token !== tts.token) return;
+      var err = (ev && ev.error) ? String(ev.error) : '';
+      if (err === 'interrupted' || err === 'canceled') return;
+      tts.playing = false;
+      if (err === 'not-allowed'){
+        ttsToast('소리를 내려면 재생 버튼을 다시 눌러 주세요.');
+        ttsStop();
+        return;
+      }
+      if (tts.lang === 'kh'){
+        tts.lang = 'ko'; sset('hkb:ttsLang', 'ko');
+        ttsToast('이 기기에서는 크메르어 음성을 재생하지 못해 한국어로 바꿉니다.');
+        ttsRestartSameVerse();
+        return;
+      }
+      ttsFail('이 브라우저에서는 읽어주기를 시작하지 못했어요. 사파리/크롬에서 열면 읽어주기를 사용할 수 있어요.');
+    };
+    tts.utterance = u;
+    tts.playing = false;
+    ttsUpdateBar();
+    var busy = !!tts.justCanceled;
+    tts.justCanceled = false;
+    try { busy = busy || !!(synth.speaking || synth.pending); } catch (e) {}
+    if (busy){
+      /* 방금 cancel()한 뒤 같은 틱에 speak()하면 무시되는 브라우저(Chrome·iOS)가 있어 살짝 늦춘다 */
+      try { synth.cancel(); } catch (e) {}
+      setTimeout(function(){
+        if (token !== tts.token || !tts.active || tts.paused) return;
+        try { synth.speak(u); } catch (e) {}
+      }, 70);
+    } else {
+      try { synth.speak(u); }
+      catch (e) {
+        ttsFail('이 브라우저에서는 읽어주기를 시작하지 못했어요. 사파리/크롬에서 열면 읽어주기를 사용할 수 있어요.');
+        return;
+      }
+    }
+    clearTimeout(tts.watchTimer);
+    tts.watchTimer = setTimeout(function(){
+      if (token !== tts.token || !tts.active || tts.paused || tts.playing) return;
+      if (!tts.warned){
+        tts.warned = true;
+        ttsToast('음성이 들리지 않으면 기기의 음성 설정을 확인하거나 사파리/크롬에서 열어 보세요.');
+      }
+    }, 2600);
+  }
+  function ttsRestartSameVerse(){
+    if (!tts.active) return;
+    var curLabel = (tts.rows[tts.pos] || {}).label || null;
+    tts.rows = ttsBuildRows(tts.book, tts.ch, tts.lang);
+    if (!tts.rows.length){ ttsStop(); return; }
+    ttsSeekLabel(curLabel);
+    ttsRenderVoiceSelect();
+    tts.paused = false;
+    ttsCancelSpeech();
+    ttsPrepareVerse();
+    ttsHighlight();
+    ttsUpdateBar();
+    ttsSpeakChunk();
+  }
+  function ttsGoChapter(bi, ch, where){
+    tts.book = bi; tts.ch = ch;
+    tts.rows = ttsBuildRows(bi, ch, tts.lang);
+    if (!tts.rows.length && tts.lang === 'kh'){
+      tts.lang = 'ko'; sset('hkb:ttsLang', 'ko');
+      ttsRenderVoiceSelect();
+      tts.rows = ttsBuildRows(bi, ch, 'ko');
+    }
+    if (!tts.rows.length){ ttsToast('이 장에는 읽어 줄 본문이 없습니다.'); ttsStop(); return; }
+    tts.pos = where === 'last' ? tts.rows.length - 1 : 0;
+    tts.paused = false;
+    ttsPrepareVerse();
+    ttsKeepOnNav = true;
+    goTo(bi, ch, null);
+    ttsHighlight();
+    ttsUpdateBar();
+    ttsSpeakChunk();
+  }
+  function ttsAdvanceVerse(dir, auto){
+    if (!tts.active) return;
+    var next = tts.pos + dir;
+    if (next >= 0 && next < tts.rows.length){
+      tts.pos = next; tts.paused = false;
+      ttsPrepareVerse(); ttsHighlight(); ttsUpdateBar(); ttsSpeakChunk();
+      return;
+    }
+    var nb = chapterNeighbor(tts.book, tts.ch, dir);
+    if (!nb){
+      if (auto){
+        ttsToast(dir > 0 ? '성경 끝까지 다 읽었습니다.' : '첫 장입니다.');
+        ttsStop();
+      } else ttsUpdateBar();
+      return;
+    }
+    if (auto && dir > 0 && !tts.autoNext){
+      ttsToast(BOOKS[tts.book].n + ' ' + tts.ch + '장을 다 읽었습니다.');
+      ttsStop();
+      return;
+    }
+    ttsGoChapter(nb.bi, nb.ch, dir < 0 ? 'last' : 'first');
+  }
+  function startTTS(bi, ci, verseLabel){
+    if (!TTS_OK){ ttsUnsupportedNotice(); return; }
+    if (!BOOKS[bi] || !BOOKS[bi].c[ci - 1]) return;
+    tts.token++;
+    clearTimeout(tts.watchTimer);
+    tts.paused = false; tts.playing = false; tts.warned = false;
+    tts.justCanceled = ttsCancelSpeech();
+    ttsClearHighlight();
+    tts.book = bi; tts.ch = ci;
+    tts.rows = ttsBuildRows(bi, ci, tts.lang);
+    if (!tts.rows.length && tts.lang === 'kh'){
+      tts.lang = 'ko'; sset('hkb:ttsLang', 'ko');
+      tts.rows = ttsBuildRows(bi, ci, 'ko');
+    }
+    if (!tts.rows.length){
+      ttsToast('이 장에는 읽어 줄 본문이 없습니다.');
+      return;
+    }
+    var pos = 0;
+    if (verseLabel){
+      var chArr = BOOKS[bi].c[ci - 1];
+      var want = resolveVerseRow(chArr, String(verseLabel));
+      if (want){
+        var wantRi = -1;
+        for (var i = 0; i < chArr.length; i++){ if (chArr[i] === want){ wantRi = i; break; } }
+        if (wantRi >= 0){
+          pos = tts.rows.length - 1;
+          for (var k = 0; k < tts.rows.length; k++){ if (tts.rows[k].ri >= wantRi){ pos = k; break; } }
+        }
+      }
+    }
+    tts.pos = pos;
+    tts.active = true;
+    ttsShowBar();
+    ttsHighlight();
+    ttsPrepareVerse();
+    ttsUpdateBar();
+    ttsSpeakChunk();
+  }
+  function ttsToggleFromButton(){
+    if (!TTS_OK){ ttsUnsupportedNotice(); return; }
+    if (tts.active){ ttsStop(); return; }
+    startTTS(state.book, state.ch, null);
+  }
+  function ttsTogglePlay(){
+    if (!tts.active){ startTTS(state.book, state.ch, null); return; }
+    if (tts.paused) ttsResumePlay(); else ttsPausePlay();
+  }
+  function ttsPausePlay(){
+    if (!tts.active || tts.paused) return;
+    tts.paused = true;
+    var didPause = false;
+    try {
+      if (TTS_OK && synth.speaking) synth.pause();
+      didPause = !!synth.paused;
+    } catch (e) {}
+    if (!didPause){
+      /* pause()를 지원하지 않는 브라우저: 말을 끊어 두고 재개할 때 이 절을 다시 읽는다 */
+      tts.token++;
+      clearTimeout(tts.watchTimer);
+      tts.playing = false;
+      ttsCancelSpeech();
+    }
+    ttsUpdateBar();
+  }
+  function ttsResumePlay(){
+    if (!tts.active || !tts.paused) return;
+    tts.paused = false;
+    var didPause = false;
+    try { didPause = !!(TTS_OK && synth.paused); } catch (e) {}
+    if (didPause){
+      try { synth.resume(); } catch (e) {}
+      ttsUpdateBar();
+    } else {
+      ttsPrepareVerse();
+      ttsUpdateBar();
+      ttsSpeakChunk();
+    }
+  }
+  function ttsStep(dir){
+    if (!tts.active){ startTTS(state.book, state.ch, null); return; }
+    tts.paused = false;
+    ttsAdvanceVerse(dir, false);
+  }
+  function ttsCycleRate(){
+    var idx = 0;
+    for (var i = 0; i < TTS_RATES.length; i++){ if (TTS_RATES[i] === tts.rate) idx = i; }
+    tts.rate = TTS_RATES[(idx + 1) % TTS_RATES.length];
+    sset('hkb:ttsRate', String(tts.rate));
+    ttsUpdateBar();
+    if (tts.active && !tts.paused){
+      tts.justCanceled = ttsCancelSpeech();
+      ttsPrepareVerse();
+      ttsSpeakChunk();
+    }
+  }
+  function ttsToggleLang(){
+    var target = tts.lang === 'ko' ? 'kh' : 'ko';
+    if (target === 'kh' && !ttsHasVoice('kh')){
+      ttsToast('이 기기에는 크메르어 기본 음성이 설치되어 있지 않습니다.');
+      return;
+    }
+    if (target === 'kh' && !ttsBuildRows(state.book, state.ch, 'kh').length){
+      ttsToast('이 장에는 캄보디아어 본문이 없습니다.');
+      return;
+    }
+    var curLabel = (tts.rows[tts.pos] || {}).label || null;
+    tts.lang = target;
+    sset('hkb:ttsLang', tts.lang);
+    ttsRenderVoiceSelect();
+    if (tts.active){
+      tts.rows = ttsBuildRows(tts.book, tts.ch, tts.lang);
+      ttsSeekLabel(curLabel);
+      tts.paused = false;
+      tts.justCanceled = ttsCancelSpeech();
+      ttsPrepareVerse();
+      ttsHighlight();
+      ttsUpdateBar();
+      ttsSpeakChunk();
+    }
+  }
+  function ttsToggleAuto(){
+    tts.autoNext = !tts.autoNext;
+    sset('hkb:ttsAuto', tts.autoNext ? '1' : '0');
+    ttsUpdateBar();
+    ttsToast(tts.autoNext ? '한 장이 끝나면 다음 장으로 이어 읽습니다.' : '한 장이 끝나면 멈춥니다.');
+  }
+  function ttsOnVoiceChange(){
+    var sel = ttsEl('ttsVoice');
+    if (!sel) return;
+    tts.voice[tts.lang] = sel.value || '';
+    sset('hkb:ttsVoice:' + tts.lang, sel.value || '');
+    if (tts.active && !tts.paused){
+      tts.justCanceled = ttsCancelSpeech();
+      ttsPrepareVerse();
+      ttsSpeakChunk();
+    }
+  }
+  function ttsInit(){
+    if (!TTS_OK) return;
+    ttsRefreshVoices();
+    try {
+      if (synth.addEventListener) synth.addEventListener('voiceschanged', ttsRefreshVoices);
+      else synth.onvoiceschanged = ttsRefreshVoices;
+    } catch (e) {}
+  }
+  function listenBtnHtml(label){
+    return '<button type="button" class="listen-btn" data-tts-start="1" aria-label="' + escHtml(label) + '">' +
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13L7.2 14.5H4z"/><path d="M15.4 9.2a3.9 3.9 0 0 1 0 5.6"/><path d="M18 6.8a7.3 7.3 0 0 1 0 10.4"/></svg>' +
+      '<span>' + escHtml(label) + '</span></button>';
+  }
+
   function init(){
     buildShelf();
     applyPrefs();
     applyMode();
     bindEvents();
+    ttsInit();
     var b = 0, c = 1;
     var pos = ssget('hkb:pos');
     if (pos){
@@ -1689,10 +2418,11 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
 })();
 </script>
 <script>
-/* PWA: 오프라인 지원 서비스 워커 등록 (상대 경로 — GitHub Pages 하위 경로에서도 동작) */
+/* PWA: 오프라인 지원 서비스 워커 등록 (상대 경로 — GitHub Pages 하위 경로에서도 동작)
+   ?v=3: 읽어주기(TTS) 기능이 담긴 v3 서비스 워커로 즉시 갱신 유도 */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('sw.js').catch(function(){});
+    navigator.serviceWorker.register('sw.js?v=3').catch(function(){});
   });
 }
 </script>

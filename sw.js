@@ -2,8 +2,9 @@
    - install 시 앱의 모든 정적 파일을 캐시에 저장
    - fetch 시 캐시 우선(Cache-First)으로 응답 → 비행기 모드/오프라인에서도 성경 전체 열람
    - 모든 경로는 상대 경로(./)만 사용 → GitHub Pages 하위 경로(https://<user>.github.io/<repo>/)에서도 동작
+   - v3: 66권 전체 읽어주기(TTS) 기능이 담긴 index.html로 갱신 (이전 hankham-bible-v2 캐시는 activate에서 삭제)
 */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'hankham-bible-' + VERSION;
 
 /* 캐시할 정적 파일 목록 (상대 경로) */
