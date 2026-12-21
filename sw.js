@@ -1,0 +1,95 @@
+/* 한캄성경 독립 웹앱(PWA) 서비스 워커
+   - install 시 앱의 모든 정적 파일을 캐시에 저장
+   - fetch 시 캐시 우선(Cache-First)으로 응답 → 비행기 모드/오프라인에서도 성경 전체 열람
+   - 모든 경로는 상대 경로(./)만 사용 → GitHub Pages 하위 경로(https://<user>.github.io/<repo>/)에서도 동작
+*/
+const VERSION = 'v1';
+const CACHE = 'hankham-bible-' + VERSION;
+
+/* 캐시할 정적 파일 목록 (상대 경로) */
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './bible_ot_1.js',
+  './bible_ot_2.js',
+  './bible_ot_3.js',
+  './bible_nt_1.js',
+  './bible_front.js',
+  './fonts/NotoSerifKR-Regular.woff',
+  './fonts/NotoSerifKR-Bold.woff',
+  './fonts/NotoSerifKhmer-Regular.woff',
+  './fonts/NotoSerifKhmer-Bold.woff',
+  './icons/icon-180.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png'
+];
+
+/* 설치: 모든 정적 파일을 새 캐시에 담고 바로 활성화 단계로 */
+self.addEventListener('install', function (event) {
+  event.waitUntil(
+    caches.open(CACHE).then(function (cache) {
+      return cache.addAll(ASSETS.map(function (path) {
+        // HTTP 캐시를 건너뛰고 서버의 최신 파일을 받아 둔다
+        return new Request(path, { cache: 'reload' });
+      }));
+    }).then(function () {
+      return self.skipWaiting();
+    })
+  );
+});
+
+/* 활성화: 이전 버전 캐시 정리 후 모든 탭을 즉시 제어 */
+self.addEventListener('activate', function (event) {
+  event.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (key) {
+        if (key.indexOf('hankham-bible-') === 0 && key !== CACHE) {
+          return caches.delete(key);
+        }
+        return null;
+      }));
+    }).then(function () {
+      return self.clients.claim();
+    })
+  );
+});
+
+/* 요청 처리: 캐시 우선(Cache-First) */
+self.addEventListener('fetch', function (event) {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith(
+    caches.open(CACHE).then(function (cache) {
+      // 쿼리스트링을 무시하고 캐시에서 찾는다 (예: ?v=... 로 접근해도 캐시 적중)
+      return cache.match(req, { ignoreSearch: true }).then(function (hit) {
+        if (hit) return hit;
+
+        // 캐시에 없으면 네트워크에서 받고, 같은 출처의 정상 응답이면 캐시에 보관
+        return fetch(req).then(function (res) {
+          if (res && res.ok && res.type === 'basic') {
+            cache.put(req, res.clone());
+          }
+          return res;
+        }).catch(function () {
+          // 오프라인 폴백: 페이지 이동 요청은 index.html로 응답
+          if (req.mode === 'navigate') {
+            return cache.match('./index.html');
+          }
+          return Response.error();
+        });
+      });
+    })
+  );
+});
+
+/* 페이지에서 업데이트를 요청하면 즉시 새 워커로 교체 */
+self.addEventListener('message', function (event) {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
