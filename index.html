@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="한캄성경">
-<meta name="hankham-version" content="3">
+<meta name="hankham-version" content="4">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
-<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="manifest" href="manifest.webmanifest?v=4">
 <title>한캄성경</title>
 <style>
 /*
@@ -623,6 +623,39 @@ body.tts-bar-on #reader{padding-bottom:calc(232px + env(safe-area-inset-bottom))
 }
 .toast.show{opacity:.94; transform:translate(-50%, 0);}
 body.tts-bar-on .toast{bottom:calc(186px + env(safe-area-inset-bottom));}
+
+/* ===== 후 목소리 (녹음 MP3 재생) =====
+   장 상단·하단 듣기 버튼 영역과 하단 미니 컨트롤 바(recbar)는 기존 읽어주기 바(ttsbar)와
+   같은 모양을 쓰되, 재생 중에는 두 바 중 하나만 보인다. */
+.listen-slot{display:flex; justify-content:center;}
+.chapter-head .listen-slot{margin-top:12px;}
+.chapter-head .listen-slot .listen-btn{margin-top:0;}
+.listen-row{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px;}
+.listen-btn.rec-start{background:var(--accent); color:var(--accent-ink); border-color:transparent;}
+.listen-btn.rec-start:active{filter:brightness(.93); background:var(--accent);}
+.listen-btn.rec-start svg{color:var(--accent-ink);}
+.listen-btn.listen-alt{min-height:34px; padding:0 12px; font-size:12.5px; font-weight:600; color:var(--ink-soft); background:var(--paper-2);}
+.rec-emoji{font-style:normal; line-height:1;}
+.rec-line{display:flex; align-items:center; gap:6px; min-width:0;}
+.rec-badge{
+  display:inline-flex; align-items:center; flex:0 0 auto; height:20px; padding:0 8px; border-radius:999px;
+  background:var(--accent); color:var(--accent-ink); font-family:var(--ui);
+  font-size:11px; font-weight:700; letter-spacing:.02em;
+}
+.rec-line .tts-where{min-width:0;}
+.rec-seekrow{padding:0 8px;}
+.rec-seek{
+  -webkit-appearance:none; appearance:none; width:100%; height:28px; margin:0; padding:0;
+  background:transparent; accent-color:var(--accent); touch-action:none;
+}
+.rec-seek::-webkit-slider-runnable-track{height:4px; border-radius:2px; background:var(--paper-3);}
+.rec-seek::-webkit-slider-thumb{-webkit-appearance:none; width:16px; height:16px; margin-top:-6px; border-radius:50%; background:var(--accent);}
+.rec-seek::-moz-range-track{height:4px; border-radius:2px; background:var(--paper-3);}
+.rec-seek::-moz-range-thumb{width:16px; height:16px; border:0; border-radius:50%; background:var(--accent);}
+.recbar .tts-state{font-variant-numeric:tabular-nums;}
+.recbar .tts-sub{flex-wrap:wrap;}
+body.rec-bar-on #reader{padding-bottom:calc(264px + env(safe-area-inset-bottom));}
+body.rec-bar-on .toast{bottom:calc(214px + env(safe-area-inset-bottom));}
 @media (min-width: 960px){
   .ttsbar{left:292px;}
   .ttsbar-in{max-width:980px;}
@@ -717,6 +750,36 @@ body.tts-bar-on .toast{bottom:calc(186px + env(safe-area-inset-bottom));}
         <span class="tts-voice-lbl">음성</span>
         <select id="ttsVoice" aria-label="읽어주는 음성 고르기"></select>
       </label>
+    </div>
+  </div>
+</div>
+
+<!-- 후 목소리(녹음 MP3) 미니 오디오 컨트롤 바 (재생 중에만 표시) -->
+<div class="ttsbar recbar" id="recBar" role="region" aria-label="후 목소리 재생 조절" hidden>
+  <div class="ttsbar-in">
+    <div class="tts-row tts-main">
+      <button type="button" class="tts-btn tts-play" id="recPlay" aria-label="일시정지">
+        <svg class="ic-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z"/></svg>
+        <svg class="ic-pause" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M8.5 5.8v12.4M15.5 5.8v12.4"/></svg>
+      </button>
+      <div class="tts-info">
+        <div class="rec-line">
+          <span class="rec-badge" id="recBadge">후 목소리</span>
+          <span class="tts-where" id="recWhere">창세기 1장</span>
+        </div>
+        <span class="tts-state" id="recTime" role="status" aria-live="off">0:00 / 0:00</span>
+      </div>
+      <button type="button" class="tts-btn tts-close" id="recClose" aria-label="후 목소리 정지하고 닫기">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="tts-row rec-seekrow">
+      <input type="range" class="rec-seek" id="recSeek" min="0" max="100" step="0.1" value="0" aria-label="재생 위치 탐색">
+    </div>
+    <div class="tts-row tts-sub">
+      <button type="button" class="tts-chip" id="recRate" aria-label="재생 속도 바꾸기">속도 1.0x</button>
+      <button type="button" class="tts-chip" id="recAuto" aria-pressed="true" aria-label="다음 장 이어읽기">이어읽기</button>
+      <button type="button" class="tts-chip" id="recToTTS" aria-label="기기 음성으로 전환해 듣기">기기 음성</button>
     </div>
   </div>
 </div>
@@ -1205,7 +1268,7 @@ body.tts-bar-on .toast{bottom:calc(186px + env(safe-area-inset-bottom));}
     $('#btnChap').textContent = state.ch + ' / ' + b.c.length;
     var marks = collectMarks();
     var html = '<article class="chapter">';
-    html += '<header class="chapter-head"><h1 class="book-title">' + escHtml(b.n) + '</h1><div class="ch-line">' + state.ch + '장</div>' + listenBtnHtml('이 장 읽어주기') + '</header>';
+    html += '<header class="chapter-head"><h1 class="book-title">' + escHtml(b.n) + '</h1><div class="ch-line">' + state.ch + '장</div><div class="listen-slot" data-listen="1">' + listenPanelHtml() + '</div></header>';
     html += '<div class="verses" id="verses">';
     var shown = 0;
     for (var i = 0; i < chArr.length; i++){
@@ -1218,7 +1281,7 @@ body.tts-bar-on .toast{bottom:calc(186px + env(safe-area-inset-bottom));}
       shown++;
     }
     if (!shown) html += '<div class="empty">이 장에는 표시할 절이 없습니다.</div>';
-    html += '</div><div class="chapter-foot">' + listenBtnHtml('이 장 읽어주기') + '</div></article>';
+    html += '</div><div class="chapter-foot"><div class="listen-slot" data-listen="1">' + listenPanelHtml() + '</div></div></article>';
     $('#reader').innerHTML = html;
 
     var prev = neighborChapter(-1), next = neighborChapter(1);
@@ -1288,6 +1351,7 @@ body.tts-bar-on .toast{bottom:calc(186px + env(safe-area-inset-bottom));}
     var keepTts = ttsKeepOnNav;
     ttsKeepOnNav = false;
     if (!keepTts) ttsStopIfActive();
+    recStopIfActive(); /* 장/책을 옮기면 녹음 재생도 정지하고 정리한다 */
     if (verse){
       var row = resolveVerseRow(BOOKS[bi].c[ch - 1], verse);
       if (row){
@@ -1648,6 +1712,8 @@ body.tts-bar-on .toast{bottom:calc(186px + env(safe-area-inset-bottom));}
 
     /* 본문 절 누르기 */
     $('#reader').addEventListener('click', function(e){
+      var recBtn = e.target.closest ? e.target.closest('[data-rec-start]') : null;
+      if (recBtn){ recStart(state.book, state.ch); return; }
       var play = e.target.closest ? e.target.closest('[data-tts-start]') : null;
       if (play){ startTTS(state.book, state.ch, null); return; }
       var el = e.target.closest ? e.target.closest('.verse') : null;
@@ -1659,7 +1725,7 @@ body.tts-bar-on .toast{bottom:calc(186px + env(safe-area-inset-bottom));}
     });
 
     /* 읽어주기 컨트롤 */
-    $('#btnTTS').addEventListener('click', ttsToggleFromButton);
+    $('#btnTTS').addEventListener('click', listenToggleFromButton);
     $('#ttsPlay').addEventListener('click', ttsTogglePlay);
     $('#ttsPrev').addEventListener('click', function(){ ttsStep(-1); });
     $('#ttsNext').addEventListener('click', function(){ ttsStep(1); });
@@ -1671,6 +1737,21 @@ body.tts-bar-on .toast{bottom:calc(186px + env(safe-area-inset-bottom));}
     window.addEventListener('pagehide', ttsHardStop);
     window.addEventListener('beforeunload', ttsHardStop);
     window.addEventListener('pageshow', function(e){ if (e && e.persisted && !tts.active) ttsHideBar(); });
+
+    /* 후 목소리(녹음 MP3) 컨트롤 */
+    $('#recPlay').addEventListener('click', recTogglePlay);
+    $('#recClose').addEventListener('click', recStop);
+    $('#recRate').addEventListener('click', recCycleRate);
+    $('#recAuto').addEventListener('click', ttsToggleAuto);
+    $('#recToTTS').addEventListener('click', recSwitchToTTS);
+    $('#recSeek').addEventListener('pointerdown', function(){ rec.seeking = true; });
+    $('#recSeek').addEventListener('input', recOnSeekInput);
+    $('#recSeek').addEventListener('change', function(){ rec.seeking = false; });
+    window.addEventListener('pointerup', function(){ rec.seeking = false; });
+    window.addEventListener('touchend', function(){ rec.seeking = false; });
+    window.addEventListener('pagehide', recHardStop);
+    window.addEventListener('beforeunload', recHardStop);
+    window.addEventListener('pageshow', function(e){ if (e && e.persisted && !rec.active) recHideBar(); });
 
     /* 시트 공통 닫기 */
     $$('.sheet').forEach(function(sheet){
@@ -2244,6 +2325,7 @@ body.tts-bar-on .toast{bottom:calc(186px + env(safe-area-inset-bottom));}
   function startTTS(bi, ci, verseLabel){
     if (!TTS_OK){ ttsUnsupportedNotice(); return; }
     if (!BOOKS[bi] || !BOOKS[bi].c[ci - 1]) return;
+    recStopIfActive(); /* 녹음(MP3) 재생 중이면 멈추고 기기 음성으로 이어 듣는다 */
     tts.token++;
     clearTimeout(tts.watchTimer);
     tts.paused = false; tts.playing = false; tts.warned = false;
@@ -2352,6 +2434,7 @@ body.tts-bar-on .toast{bottom:calc(186px + env(safe-area-inset-bottom));}
     tts.lang = target;
     sset('hkb:ttsLang', tts.lang);
     ttsRenderVoiceSelect();
+    recRefreshChapterButtons(); /* 읽을 언어가 바뀌면 장 상단·하단 듣기 버튼도 갱신 */
     if (tts.active){
       tts.rows = ttsBuildRows(tts.book, tts.ch, tts.lang);
       ttsSeekLabel(curLabel);
@@ -2367,6 +2450,7 @@ body.tts-bar-on .toast{bottom:calc(186px + env(safe-area-inset-bottom));}
     tts.autoNext = !tts.autoNext;
     sset('hkb:ttsAuto', tts.autoNext ? '1' : '0');
     ttsUpdateBar();
+    recUpdateBar(); /* 기기 음성·후 목소리 두 바의 이어읽기 버튼을 같이 맞춘다 */
     ttsToast(tts.autoNext ? '한 장이 끝나면 다음 장으로 이어 읽습니다.' : '한 장이 끝나면 멈춥니다.');
   }
   function ttsOnVoiceChange(){
@@ -2394,12 +2478,315 @@ body.tts-bar-on .toast{bottom:calc(186px + env(safe-area-inset-bottom));}
       '<span>' + escHtml(label) + '</span></button>';
   }
 
+  /* ===== 후 목소리 (녹음 MP3 재생 · audio/manifest.json 기반) =====
+     audio/manifest.json에 등록된 (언어:책:장) 녹음이 있고 읽는 언어가 한국어(ko)이면
+     기기 TTS 대신 HTML5 <audio>로 MP3를 재생한다. 녹음이 없는 장(나머지 1,188장)은
+     기존 Web Speech API TTS가 그대로 동작한다.
+     새 장을 추가할 때는 MP3 파일과 audio/manifest.json의 tracks만 바꾸면 되고 이 코드는 그대로 둔다. */
+  var REC_RATES = [0.8, 1.0, 1.2, 1.5];
+  var rec = {
+    loaded: false, failed: false,
+    tracks: {},
+    audio: null,
+    active: false, playing: false, seeking: false,
+    book: 0, ch: 1, track: null,
+    dur: 0, rate: 1.0
+  };
+  (function(){
+    var r = parseFloat(sget('hkb:recRate'));
+    for (var i = 0; i < REC_RATES.length; i++){ if (REC_RATES[i] === r) rec.rate = r; }
+  })();
+
+  function recEl(id){ return document.getElementById(id); }
+  function recKey(lang, bi, ch){ return lang + ':' + bi + ':' + ch; }
+  function recTrackFor(bi, ch, lang){
+    if (rec.failed) return null;
+    return rec.tracks[recKey(lang || 'ko', bi, ch)] || null;
+  }
+  function recAvailable(bi, ch){ return !!recTrackFor(bi, ch, 'ko'); }
+  function recFmt(sec){
+    sec = Math.max(0, Math.floor(Number(sec) || 0));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    if (h > 0) return h + ':' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  /* manifest를 읽어 (언어:책:장) 색인으로 만든다. 실패해도 크래시 없이 기존 TTS만 쓴다. */
+  function recIndexManifest(data){
+    var map = {};
+    var list = (data && data.tracks && typeof data.tracks.length === 'number') ? data.tracks : [];
+    for (var i = 0; i < list.length; i++){
+      var t = list[i];
+      if (!t) continue;
+      var lang = String(t.lang || t.language || 'ko').toLowerCase();
+      var bi = -1;
+      if (typeof t.book === 'number' && isFinite(t.book)) bi = t.book;
+      else if (t.book !== undefined && t.book !== null && String(t.book) !== ''){
+        var pb = parseInt(t.book, 10);
+        if (isFinite(pb)) bi = pb;
+      }
+      if (!(bi >= 0 && bi < BOOKS.length) && t.bookName){
+        for (var k = 0; k < BOOKS.length; k++){ if (BOOKS[k].n === String(t.bookName)){ bi = k; break; } }
+      }
+      var ch = parseInt(t.chapter, 10);
+      var file = t.file || t.src || t.path || '';
+      if (!(bi >= 0 && bi < BOOKS.length) || !(ch >= 1) || !file) continue;
+      var dur = parseFloat(t.duration);
+      map[recKey(lang, bi, ch)] = {
+        lang: lang, book: bi, chapter: ch, file: String(file),
+        duration: (isFinite(dur) && dur > 0) ? dur : 0,
+        label: t.title || ''
+      };
+    }
+    return map;
+  }
+  function recInit(){
+    try {
+      if (typeof fetch !== 'function'){ rec.failed = true; return; }
+      fetch('audio/manifest.json?v=4').then(function(r){
+        if (!r || !r.ok) throw new Error('manifest ' + (r && r.status));
+        return r.json();
+      }).then(function(data){
+        rec.tracks = recIndexManifest(data);
+        rec.loaded = true;
+        recRefreshChapterButtons();
+      }).catch(function(){
+        rec.tracks = {};
+        rec.failed = true;
+        rec.loaded = true;
+        recRefreshChapterButtons();
+      });
+    } catch (e) {
+      rec.failed = true;
+      recRefreshChapterButtons();
+    }
+  }
+  function recRefreshChapterButtons(){
+    var slots = $$('[data-listen]');
+    for (var i = 0; i < slots.length; i++) slots[i].innerHTML = listenPanelHtml();
+  }
+  function listenPanelHtml(){
+    if (tts.lang === 'ko' && recAvailable(state.book, state.ch)){
+      var b = BOOKS[state.book];
+      var nm = b ? b.n : '';
+      return '<div class="listen-row">' +
+        '<button type="button" class="listen-btn rec-start" data-rec-start="1" aria-label="' + escHtml(nm + ' ' + state.ch + '장을 후 목소리로 듣기') + '">' +
+        '<span class="rec-emoji" aria-hidden="true">🎧</span><span>후 목소리 재생</span></button>' +
+        '<button type="button" class="listen-btn listen-alt" data-tts-start="1" aria-label="' + escHtml(nm + ' ' + state.ch + '장을 기기 음성으로 읽어주기') + '">기기 음성</button>' +
+        '</div>';
+    }
+    return listenBtnHtml('이 장 읽어주기');
+  }
+
+  function recAudio(){
+    if (rec.audio) return rec.audio;
+    var a = new Audio();
+    a.preload = 'metadata';
+    try { a.setAttribute('playsinline', ''); } catch (e) {}
+    rec.audio = a;
+    a.addEventListener('play', function(){ if (!rec.active) return; rec.playing = true; recUpdateBar(); });
+    a.addEventListener('playing', function(){ if (!rec.active) return; rec.playing = true; recUpdateBar(); });
+    a.addEventListener('pause', function(){ if (!rec.active) return; rec.playing = false; recUpdateBar(); });
+    a.addEventListener('timeupdate', recOnTime);
+    a.addEventListener('seeked', recOnTime);
+    a.addEventListener('durationchange', recOnDuration);
+    a.addEventListener('loadedmetadata', recOnDuration);
+    a.addEventListener('ended', recOnEnded);
+    a.addEventListener('error', function(){ if (rec.active) recFailedPlayback(); });
+    return a;
+  }
+  function recOnDuration(){
+    var a = rec.audio;
+    if (!a || !rec.active) return;
+    var d = a.duration;
+    if (isFinite(d) && d > 0) rec.dur = d;
+    recUpdateBar();
+  }
+  function recOnTime(){
+    if (!rec.active) return;
+    var a = rec.audio;
+    if (a) recUpdateTime(a.currentTime || 0);
+  }
+  function recUpdateTime(cur){
+    var a = rec.audio;
+    var dur = rec.dur || (rec.track && rec.track.duration) || 0;
+    if (a && isFinite(a.duration) && a.duration > 0) dur = a.duration;
+    var tm = recEl('recTime');
+    if (tm) tm.textContent = recFmt(cur) + ' / ' + recFmt(dur);
+    var sk = recEl('recSeek');
+    if (sk){
+      if (dur > 0 && parseFloat(sk.max) !== dur) sk.max = String(dur);
+      if (!rec.seeking) sk.value = String(Math.max(0, Math.min(cur, dur || cur)));
+    }
+  }
+  function recRateIdx(){
+    for (var i = 0; i < REC_RATES.length; i++){ if (REC_RATES[i] === rec.rate) return i; }
+    return 1;
+  }
+  function recUpdateBar(){
+    var bar = recEl('recBar');
+    if (!bar || !rec.active) return;
+    bar.classList.toggle('playing', !!(rec.active && rec.playing && rec.audio && !rec.audio.paused));
+    var w = recEl('recWhere');
+    if (w){ var b = BOOKS[rec.book]; w.textContent = (b ? b.n : '') + ' ' + rec.ch + '장'; }
+    recUpdateTime(rec.audio ? (rec.audio.currentTime || 0) : 0);
+    var play = recEl('recPlay');
+    if (play) play.setAttribute('aria-label', (rec.playing && rec.audio && !rec.audio.paused) ? '일시정지' : '재생');
+    var rateBtn = recEl('recRate');
+    if (rateBtn){
+      rateBtn.textContent = '속도 ' + rec.rate.toFixed(1) + 'x';
+      var nxt = REC_RATES[(recRateIdx() + 1) % REC_RATES.length];
+      rateBtn.setAttribute('aria-label', '재생 속도 ' + rec.rate.toFixed(1) + '배. 눌러서 ' + nxt.toFixed(1) + '배로 바꾸기');
+    }
+    var autoBtn = recEl('recAuto');
+    if (autoBtn) autoBtn.setAttribute('aria-pressed', tts.autoNext ? 'true' : 'false');
+  }
+  function recShowBar(){
+    var bar = recEl('recBar');
+    if (bar) bar.hidden = false;
+    document.body.classList.add('rec-bar-on');
+    var b = recEl('btnTTS');
+    if (b){ b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', '읽어주기: 누르면 정지하고 닫기'); }
+    recUpdateBar();
+  }
+  function recHideBar(){
+    var bar = recEl('recBar');
+    if (bar){ bar.hidden = true; bar.classList.remove('playing'); }
+    document.body.classList.remove('rec-bar-on');
+    if (!tts.active){
+      var b = recEl('btnTTS');
+      if (b){ b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', '읽어주기: 이 장을 소리로 듣기'); }
+    }
+  }
+
+  function recStart(bi, ch){
+    var tr = recTrackFor(bi, ch, 'ko');
+    if (!tr){ startTTS(bi, ch, null); return; }
+    if (tts.lang !== 'ko'){ tts.lang = 'ko'; sset('hkb:ttsLang', 'ko'); ttsRenderVoiceSelect(); }
+    ttsStopIfActive();
+    var a = recAudio();
+    rec.active = true;
+    rec.book = bi; rec.ch = ch; rec.track = tr;
+    rec.playing = false; rec.seeking = false;
+    rec.dur = tr.duration || 0;
+    var src = tr.file;
+    if (a.getAttribute('data-rec-src') !== src){
+      a.setAttribute('data-rec-src', src);
+      a.src = src;
+    } else {
+      try { a.currentTime = 0; } catch (e) {}
+    }
+    try { a.playbackRate = rec.rate; a.defaultPlaybackRate = rec.rate; } catch (e) {}
+    recShowBar();
+    recRefreshChapterButtons();
+    var p = null;
+    try { p = a.play(); } catch (e) { p = null; }
+    if (p && p.catch){
+      p.catch(function(){
+        if (!rec.active) return;
+        ttsToast('녹음 파일을 재생하지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+        recStop();
+      });
+    }
+  }
+  function recStop(){
+    var a = rec.audio;
+    rec.active = false; rec.playing = false; rec.seeking = false; rec.track = null;
+    if (a){
+      try { a.pause(); } catch (e) {}
+      try { a.currentTime = 0; } catch (e) {}
+    }
+    recHideBar();
+  }
+  function recStopIfActive(){ if (rec.active) recStop(); }
+  function recHardStop(){
+    var a = rec.audio;
+    rec.active = false; rec.playing = false; rec.seeking = false;
+    if (a){
+      try { a.pause(); } catch (e) {}
+      try { a.currentTime = 0; } catch (e) {}
+    }
+  }
+  function recTogglePlay(){
+    if (!rec.active){ recStart(state.book, state.ch); return; }
+    var a = rec.audio;
+    if (!a) return;
+    if (a.paused || a.ended){
+      try { a.playbackRate = rec.rate; } catch (e) {}
+      var p = null;
+      try { p = a.play(); } catch (e) { p = null; }
+      if (p && p.catch) p.catch(function(){ ttsToast('녹음 파일을 재생하지 못했어요.'); });
+    } else {
+      try { a.pause(); } catch (e) {}
+    }
+  }
+  function recOnSeekInput(){
+    if (!rec.active) return;
+    var a = rec.audio, sk = recEl('recSeek');
+    if (!a || !sk) return;
+    var v = parseFloat(sk.value);
+    if (!isFinite(v)) return;
+    try { a.currentTime = v; } catch (e) {}
+    recUpdateTime(v);
+  }
+  function recCycleRate(){
+    rec.rate = REC_RATES[(recRateIdx() + 1) % REC_RATES.length];
+    sset('hkb:recRate', String(rec.rate));
+    if (rec.audio){ try { rec.audio.playbackRate = rec.rate; } catch (e) {} }
+    recUpdateBar();
+  }
+  function recSwitchToTTS(){
+    var bi = rec.active ? rec.book : state.book;
+    var ch = rec.active ? rec.ch : state.ch;
+    recStop();
+    startTTS(bi, ch, null);
+  }
+  function recFailedPlayback(){
+    var bi = rec.book, ch = rec.ch;
+    ttsToast('녹음 파일을 불러오지 못해 기기 음성으로 이어 읽습니다.');
+    recStop();
+    startTTS(bi, ch, null);
+  }
+  function recOnEnded(){
+    if (!rec.active) return;
+    var bi = rec.book, ch = rec.ch;
+    var nb = chapterNeighbor(bi, ch, 1);
+    var b = BOOKS[bi];
+    recStop();
+    if (!tts.autoNext){
+      ttsToast((b ? b.n : '') + ' ' + ch + '장을 다 들었습니다.');
+      return;
+    }
+    if (!nb){
+      ttsToast('성경 끝까지 다 들었습니다.');
+      return;
+    }
+    goTo(nb.bi, nb.ch, null);
+    if (tts.lang === 'ko' && recAvailable(nb.bi, nb.ch)){
+      recStart(nb.bi, nb.ch);
+    } else {
+      /* 다음 장에 녹음이 없으면 기존 기기 음성(TTS)으로 자연스럽게 이어 읽는다 */
+      startTTS(nb.bi, nb.ch, null);
+    }
+  }
+  /* 하단 스피커 버튼(#btnTTS): 녹음이 있는 장·한국어면 후 목소리, 그 밖에는 기존 기기 TTS */
+  function listenToggleFromButton(){
+    if (tts.lang === 'ko' && recAvailable(state.book, state.ch)){
+      if (rec.active){ recStop(); return; }
+      if (tts.active){ ttsStop(); return; }
+      recStart(state.book, state.ch);
+      return;
+    }
+    ttsToggleFromButton();
+  }
+
   function init(){
     buildShelf();
     applyPrefs();
     applyMode();
     bindEvents();
     ttsInit();
+    recInit();
     var b = 0, c = 1;
     var pos = ssget('hkb:pos');
     if (pos){
@@ -2420,10 +2807,10 @@ body.tts-bar-on .toast{bottom:calc(186px + env(safe-area-inset-bottom));}
 </script>
 <script>
 /* PWA: 오프라인 지원 서비스 워커 등록 (상대 경로 — GitHub Pages 하위 경로에서도 동작)
-   ?v=3: 읽어주기(TTS) 기능이 담긴 v3 서비스 워커로 즉시 갱신 유도 */
+   ?v=4: 후 목소리(창세기 1장 녹음 재생) 기능이 담긴 v4 서비스 워커로 즉시 갱신 유도 */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('sw.js?v=3').catch(function(){});
+    navigator.serviceWorker.register('sw.js?v=4').catch(function(){});
   });
 }
 </script>

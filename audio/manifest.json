@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "updated": "2026-12-22",
+  "note": "한캄성경 녹음 오디오 목록. 새 장을 추가하려면 MP3 파일을 audio/{lang}/{책번호 2자리}_{장번호 3자리}.mp3 로 넣고(예: 창세기 2장 → audio/ko/01_002.mp3) tracks 배열에 항목을 하나 더하면 앱 코드 수정 없이 바로 재생됩니다. book 은 앱의 책 순서(창세기=0, 출애굽기=1 …), chapter 는 1부터 시작하는 장 번호, duration 은 초 단위입니다.",
+  "languages": {
+    "ko": {
+      "label": "후 목소리",
+      "language": "한국어",
+      "voice": "후"
+    }
+  },
+  "tracks": [
+    {
+      "lang": "ko",
+      "book": 0,
+      "bookName": "창세기",
+      "bookNo": 1,
+      "chapter": 1,
+      "file": "audio/ko/01_001.mp3",
+      "duration": 231.4,
+      "bytes": 1852076,
+      "title": "창세기 1장 · 후 목소리",
+      "added": "2026-12-22"
+    }
+  ]
+}

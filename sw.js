@@ -2,16 +2,21 @@
    - install 시 앱의 모든 정적 파일을 캐시에 저장
    - fetch 시 캐시 우선(Cache-First)으로 응답 → 비행기 모드/오프라인에서도 성경 전체 열람
    - 모든 경로는 상대 경로(./)만 사용 → GitHub Pages 하위 경로(https://<user>.github.io/<repo>/)에서도 동작
-   - v3: 66권 전체 읽어주기(TTS) 기능이 담긴 index.html로 갱신 (이전 hankham-bible-v2 캐시는 activate에서 삭제)
+   - v4: 창세기 1장 ‘후 목소리’ 녹음 재생(audio/manifest.json + audio/*.mp3) 지원 (이전 hankham-bible-v3 캐시는 activate에서 삭제)
+   - 녹음 MP3는 ASSETS에 넣지 않는다(용량 증가로 인한 초기 설치 부담 방지).
+     /audio/ 아래의 미디어 파일 요청은 서비스 워커가 가로채지 않고 네트워크로 바로 통과시켜
+     브라우저가 Range 요청(탐색)을 그대로 처리하고 캐시에도 쌓지 않는다.
+     /audio/manifest.json 은 새 장을 추가하면 즉시 반영되도록 네트워크 우선(오프라인 시 캐시)으로 읽는다.
 */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = 'hankham-bible-' + VERSION;
 
-/* 캐시할 정적 파일 목록 (상대 경로) */
+/* 캐시할 정적 파일 목록 (상대 경로). MP3 오디오는 여기에 넣지 않는다. */
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './audio/manifest.json',
   './bible_ot_1.js',
   './bible_ot_2.js',
   './bible_ot_3.js',
@@ -56,7 +61,7 @@ self.addEventListener('activate', function (event) {
   );
 });
 
-/* 요청 처리: 캐시 우선(Cache-First) */
+/* 요청 처리 */
 self.addEventListener('fetch', function (event) {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -64,6 +69,31 @@ self.addEventListener('fetch', function (event) {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  /* ===== 녹음 오디오(/audio/) =====
+     - MP3 등 미디어 파일: respondWith를 호출하지 않고 그대로 통과 →
+       네트워크에서 직접 받아 스트리밍/Range 탐색을 그대로 지원하고 캐시에 쌓지 않는다.
+     - manifest.json: 네트워크 우선(성공 시 캐시 갱신) → 실패(오프라인) 시 캐시 사용. */
+  if (url.pathname.indexOf('/audio/') >= 0) {
+    if (!/\.json$/i.test(url.pathname)) return; // 미디어 파일은 서비스 워커를 거치지 않음
+    event.respondWith(
+      fetch(req).then(function (res) {
+        if (res && res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.open(CACHE).then(function (cache) {
+          return cache.match(req, { ignoreSearch: true }).then(function (hit) {
+            return hit || Response.error();
+          });
+        });
+      })
+    );
+    return;
+  }
+
+  /* ===== 그 밖의 정적 파일: 캐시 우선(Cache-First) ===== */
   event.respondWith(
     caches.open(CACHE).then(function (cache) {
       // 쿼리스트링을 무시하고 캐시에서 찾는다 (예: ?v=... 로 접근해도 캐시 적중)
