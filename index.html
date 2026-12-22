@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="한캄성경">
-<meta name="hankham-version" content="5">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=2">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
-<link rel="manifest" href="manifest.webmanifest?v=5">
+<meta name="hankham-version" content="6">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=6">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=6">
+<link rel="manifest" href="manifest.webmanifest?v=6">
 <title>한캄성경</title>
 <style>
 /*
@@ -2808,10 +2808,10 @@ body.rec-bar-on .toast{bottom:calc(214px + env(safe-area-inset-bottom));}
 </script>
 <script>
 /* PWA: 오프라인 지원 서비스 워커 등록 (상대 경로 — GitHub Pages 하위 경로에서도 동작)
-   ?v=5: 창세기 1장 후 목소리 절 번호 제외 녹음과 캐시 v5 서비스 워커로 즉시 갱신 유도 */
+   ?v=6: 새 흰 바탕 버건디 아이콘과 캐시 v6 서비스 워커로 즉시 갱신 유도 */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('sw.js?v=5').catch(function(){});
+    navigator.serviceWorker.register('sw.js?v=6').catch(function(){});
   });
 }
 </script>

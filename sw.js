@@ -2,6 +2,7 @@
    - install 시 앱의 모든 정적 파일을 캐시에 저장
    - fetch 시 캐시 우선(Cache-First)으로 응답 → 비행기 모드/오프라인에서도 성경 전체 열람
    - 모든 경로는 상대 경로(./)만 사용 → GitHub Pages 하위 경로(https://<user>.github.io/<repo>/)에서도 동작
+   - v6: 앱 아이콘을 흰 바탕 버건디 가죽 성경책 아이콘으로 교체(icons/icon-180·192·512.png, 이전 hankham-bible-v5 캐시는 activate에서 삭제)
    - v5: 창세기 1장 ‘후 목소리’ MP3를 절 번호 없는 녹음으로 교체(audio/ko/01_001.mp3?v=5, 이전 hankham-bible-v4 캐시는 activate에서 삭제)
    - v4: 창세기 1장 ‘후 목소리’ 녹음 재생(audio/manifest.json + audio/*.mp3) 지원 (이전 hankham-bible-v3 캐시는 activate에서 삭제)
    - 녹음 MP3는 ASSETS에 넣지 않는다(용량 증가로 인한 초기 설치 부담 방지).
@@ -9,7 +10,7 @@
      브라우저가 Range 요청(탐색)을 그대로 처리하고 캐시에도 쌓지 않는다.
      /audio/manifest.json 은 새 장을 추가하면 즉시 반영되도록 네트워크 우선(오프라인 시 캐시)으로 읽는다.
 */
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = 'hankham-bible-' + VERSION;
 
 /* 캐시할 정적 파일 목록 (상대 경로). MP3 오디오는 여기에 넣지 않는다. */
