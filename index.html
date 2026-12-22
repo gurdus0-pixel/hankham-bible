@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="한캄성경">
-<meta name="hankham-version" content="6">
+<meta name="hankham-version" content="7">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=6">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=6">
-<link rel="manifest" href="manifest.webmanifest?v=6">
+<link rel="manifest" href="manifest.webmanifest?v=7">
 <title>한캄성경</title>
 <style>
 /*
@@ -1298,6 +1298,7 @@ body.rec-bar-on .toast{bottom:calc(214px + env(safe-area-inset-bottom));}
     setLastCh(state.book, state.ch);
     ssset('hkb:pos', state.book + ':' + state.ch + ':' + (opts.verse || ''));
     ttsAfterRender();
+    recAfterRender();
   }
 
   function resolveVerseRow(chArr, want){
@@ -2490,7 +2491,8 @@ body.rec-bar-on .toast{bottom:calc(214px + env(safe-area-inset-bottom));}
     audio: null,
     active: false, playing: false, seeking: false,
     book: 0, ch: 1, track: null,
-    dur: 0, rate: 1.0
+    dur: 0, rate: 1.0,
+    tl: null, verseLabel: '', verseDisp: ''
   };
   (function(){
     var r = parseFloat(sget('hkb:recRate'));
@@ -2509,6 +2511,101 @@ body.rec-bar-on .toast{bottom:calc(214px + env(safe-area-inset-bottom));}
     var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
     if (h > 0) return h + ':' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
     return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  /* ===== 녹음 재생 중 절 자동 강조·스크롤 =====
+     녹음 MP3는 절 번호 없이 이어 읽으므로, 장의 한국어 절 글자 수(ko.length)와
+     절 간 짧은 쉼(절당 +10자 가중치)으로 누적 비율 시간표를 만든다.
+     시작 부분의 책·장 제목 낭독분은 약 2초 오프셋으로 둔다.
+     timeupdate(및 탐색 input)마다 현재 시각의 절을 찾아 기기 TTS와 같은
+     .tts-reading 강조를 적용하고, 절이 바뀔 때만 화면 중앙으로 부드럽게 스크롤한다. */
+  var REC_HEADER_SEC = 2.0;
+  var REC_VERSE_PAUSE = 10;
+  function recBuildTimeline(bi, ch, dur){
+    var b = BOOKS[bi];
+    var chArr = b && b.c[ch - 1];
+    if (!chArr) return null;
+    var items = [], totalW = 0;
+    for (var i = 0; i < chArr.length; i++){
+      var row = chArr[i];
+      var ko = row[1] || '';
+      if (!ko) continue; /* 한국어가 없는 행은 건너뛴다 */
+      var w = ko.length + REC_VERSE_PAUSE;
+      totalW += w;
+      items.push({ label: String(row[0]), disp: rowLabel(row), w: w, cum: totalW });
+    }
+    if (!items.length || !(totalW > 0)) return null;
+    var T = (isFinite(dur) && dur > 0) ? Number(dur) : 0;
+    var H = T > 0 ? Math.min(REC_HEADER_SEC, T * 0.15) : REC_HEADER_SEC;
+    var body = Math.max(0, T - H);
+    for (var k = 0; k < items.length; k++){
+      var prevCum = k === 0 ? 0 : items[k - 1].cum;
+      items[k].start = H + body * (prevCum / totalW);
+      items[k].end = H + body * (items[k].cum / totalW);
+    }
+    return { items: items, header: H, total: T, totalW: totalW };
+  }
+  function recVerseIndexAt(t){
+    var tl = rec.tl;
+    if (!tl || !tl.items.length) return -1;
+    var items = tl.items;
+    if (!(t > items[0].start)) return 0;
+    var lo = 0, hi = items.length - 1;
+    while (lo < hi){
+      var mid = (lo + hi) >> 1;
+      if (t < items[mid].end) hi = mid; else lo = mid + 1;
+    }
+    return lo;
+  }
+  function recClearVerseHighlight(){
+    rec.verseLabel = '';
+    rec.verseDisp = '';
+    var els = $$('.verse.tts-reading');
+    for (var i = 0; i < els.length; i++) els[i].classList.remove('tts-reading');
+  }
+  function recWhereText(){
+    var b = BOOKS[rec.book];
+    var base = (b ? b.n : '') + ' ' + rec.ch + '장';
+    if (rec.verseDisp) return base + ' · ' + rec.verseDisp + '절';
+    return base;
+  }
+  function recUpdateWhere(){
+    var w = recEl('recWhere');
+    if (w) w.textContent = recWhereText();
+  }
+  function recApplyVerseEl(label){
+    if (!label) return;
+    var el = document.getElementById('v-' + label);
+    if (el) el.classList.add('tts-reading');
+  }
+  function recSyncVerse(cur, opts){
+    if (!rec.active) return;
+    var tl = rec.tl;
+    if (!tl) return;
+    var idx = recVerseIndexAt(cur);
+    if (idx < 0 || !tl.items[idx]) return;
+    var item = tl.items[idx];
+    if (item.label === rec.verseLabel) return;
+    var prev = rec.verseLabel;
+    var els = $$('.verse.tts-reading');
+    for (var i = 0; i < els.length; i++) els[i].classList.remove('tts-reading');
+    rec.verseLabel = item.label;
+    rec.verseDisp = item.disp;
+    recApplyVerseEl(item.label);
+    recUpdateWhere();
+    /* 절이 바뀔 때만 부드럽게 중앙으로 스크롤 (사용자가 손으로 스크롤하는 건 방해하지 않음) */
+    if (prev && !(opts && opts.noScroll)){
+      var el = document.getElementById('v-' + item.label);
+      if (el && el.scrollIntoView){
+        try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      }
+    }
+  }
+  function recAfterRender(){
+    if (!rec.active) return;
+    if (rec.book !== state.book || rec.ch !== state.ch) return;
+    recApplyVerseEl(rec.verseLabel);
+    recUpdateWhere();
   }
 
   /* manifest를 읽어 (언어:책:장) 색인으로 만든다. 실패해도 크래시 없이 기존 TTS만 쓴다. */
@@ -2600,7 +2697,11 @@ body.rec-bar-on .toast{bottom:calc(214px + env(safe-area-inset-bottom));}
     var a = rec.audio;
     if (!a || !rec.active) return;
     var d = a.duration;
-    if (isFinite(d) && d > 0) rec.dur = d;
+    if (isFinite(d) && d > 0){
+      var changed = Math.abs(d - rec.dur) > 0.5;
+      rec.dur = d;
+      if (changed || !rec.tl) rec.tl = recBuildTimeline(rec.book, rec.ch, rec.dur);
+    }
     recUpdateBar();
   }
   function recOnTime(){
@@ -2619,6 +2720,7 @@ body.rec-bar-on .toast{bottom:calc(214px + env(safe-area-inset-bottom));}
       if (dur > 0 && parseFloat(sk.max) !== dur) sk.max = String(dur);
       if (!rec.seeking) sk.value = String(Math.max(0, Math.min(cur, dur || cur)));
     }
+    recSyncVerse(cur);
   }
   function recRateIdx(){
     for (var i = 0; i < REC_RATES.length; i++){ if (REC_RATES[i] === rec.rate) return i; }
@@ -2630,8 +2732,7 @@ body.rec-bar-on .toast{bottom:calc(214px + env(safe-area-inset-bottom));}
     var bar = recEl('recBar');
     if (!bar || !rec.active) return;
     bar.classList.toggle('playing', !!(rec.active && rec.playing && rec.audio && !rec.audio.paused));
-    var w = recEl('recWhere');
-    if (w){ var b = BOOKS[rec.book]; w.textContent = (b ? b.n : '') + ' ' + rec.ch + '장'; }
+    recUpdateWhere();
     recUpdateTime(rec.audio ? (rec.audio.currentTime || 0) : 0);
     var play = recEl('recPlay');
     if (play) play.setAttribute('aria-label', (rec.playing && rec.audio && !rec.audio.paused) ? '일시정지' : '재생');
@@ -2670,6 +2771,8 @@ body.rec-bar-on .toast{bottom:calc(214px + env(safe-area-inset-bottom));}
     rec.book = bi; rec.ch = ch; rec.track = tr;
     rec.playing = false; rec.seeking = false;
     rec.dur = tr.duration || 0;
+    rec.tl = recBuildTimeline(bi, ch, rec.dur);
+    rec.verseLabel = ''; rec.verseDisp = '';
     var src = tr.file;
     if (a.getAttribute('data-rec-src') !== src){
       a.setAttribute('data-rec-src', src);
@@ -2692,21 +2795,23 @@ body.rec-bar-on .toast{bottom:calc(214px + env(safe-area-inset-bottom));}
   }
   function recStop(){
     var a = rec.audio;
-    rec.active = false; rec.playing = false; rec.seeking = false; rec.track = null;
+    rec.active = false; rec.playing = false; rec.seeking = false; rec.track = null; rec.tl = null;
     if (a){
       try { a.pause(); } catch (e) {}
       try { a.currentTime = 0; } catch (e) {}
     }
+    recClearVerseHighlight();
     recHideBar();
   }
   function recStopIfActive(){ if (rec.active) recStop(); }
   function recHardStop(){
     var a = rec.audio;
-    rec.active = false; rec.playing = false; rec.seeking = false;
+    rec.active = false; rec.playing = false; rec.seeking = false; rec.tl = null;
     if (a){
       try { a.pause(); } catch (e) {}
       try { a.currentTime = 0; } catch (e) {}
     }
+    recClearVerseHighlight();
   }
   function recTogglePlay(){
     if (!rec.active){ recStart(state.book, state.ch); return; }
@@ -2808,10 +2913,10 @@ body.rec-bar-on .toast{bottom:calc(214px + env(safe-area-inset-bottom));}
 </script>
 <script>
 /* PWA: 오프라인 지원 서비스 워커 등록 (상대 경로 — GitHub Pages 하위 경로에서도 동작)
-   ?v=6: 새 흰 바탕 버건디 아이콘과 캐시 v6 서비스 워커로 즉시 갱신 유도 */
+   ?v=7: 후 목소리 재생 중 절 자동 강조·스크롤 추적과 캐시 v7 서비스 워커로 즉시 갱신 유도 */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('sw.js?v=6').catch(function(){});
+    navigator.serviceWorker.register('sw.js?v=7').catch(function(){});
   });
 }
 </script>
