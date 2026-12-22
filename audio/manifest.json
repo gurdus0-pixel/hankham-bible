@@ -813,6 +813,102 @@
       "bytes": 2327660,
       "title": "누가복음 18장 · 후 목소리",
       "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 41,
+      "bookName": "누가복음",
+      "bookNo": 42,
+      "chapter": 19,
+      "file": "audio/ko/42_019.mp3",
+      "duration": 304.1,
+      "bytes": 2433836,
+      "title": "누가복음 19장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 41,
+      "bookName": "누가복음",
+      "bookNo": 42,
+      "chapter": 20,
+      "file": "audio/ko/42_020.mp3",
+      "duration": 292.5,
+      "bytes": 2340908,
+      "title": "누가복음 20장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 41,
+      "bookName": "누가복음",
+      "bookNo": 42,
+      "chapter": 21,
+      "file": "audio/ko/42_021.mp3",
+      "duration": 236.6,
+      "bytes": 1893740,
+      "title": "누가복음 21장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 41,
+      "bookName": "누가복음",
+      "bookNo": 42,
+      "chapter": 22,
+      "file": "audio/ko/42_022.mp3",
+      "duration": 438.2,
+      "bytes": 3505964,
+      "title": "누가복음 22장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 41,
+      "bookName": "누가복음",
+      "bookNo": 42,
+      "chapter": 23,
+      "file": "audio/ko/42_023.mp3",
+      "duration": 337.9,
+      "bytes": 2703980,
+      "title": "누가복음 23장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 41,
+      "bookName": "누가복음",
+      "bookNo": 42,
+      "chapter": 24,
+      "file": "audio/ko/42_024.mp3",
+      "duration": 312.9,
+      "bytes": 2504108,
+      "title": "누가복음 24장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 42,
+      "bookName": "요한복음",
+      "bookNo": 43,
+      "chapter": 1,
+      "file": "audio/ko/43_001.mp3",
+      "duration": 333.0,
+      "bytes": 2664428,
+      "title": "요한복음 1장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 42,
+      "bookName": "요한복음",
+      "bookNo": 43,
+      "chapter": 2,
+      "file": "audio/ko/43_002.mp3",
+      "duration": 165.2,
+      "bytes": 1321964,
+      "title": "요한복음 2장 · 후 목소리",
+      "added": "2026-12-22"
     }
   ]
 }
