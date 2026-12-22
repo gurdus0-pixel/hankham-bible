@@ -621,6 +621,90 @@
       "bytes": 2473388,
       "title": "누가복음 2장 · 후 목소리",
       "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 41,
+      "bookName": "누가복음",
+      "bookNo": 42,
+      "chapter": 3,
+      "file": "audio/ko/42_003.mp3",
+      "duration": 292.9,
+      "bytes": 2344172,
+      "title": "누가복음 3장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 41,
+      "bookName": "누가복음",
+      "bookNo": 42,
+      "chapter": 4,
+      "file": "audio/ko/42_004.mp3",
+      "duration": 305.3,
+      "bytes": 2443436,
+      "title": "누가복음 4장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 41,
+      "bookName": "누가복음",
+      "bookNo": 42,
+      "chapter": 5,
+      "file": "audio/ko/42_005.mp3",
+      "duration": 284.2,
+      "bytes": 2274284,
+      "title": "누가복음 5장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 41,
+      "bookName": "누가복음",
+      "bookNo": 42,
+      "chapter": 6,
+      "file": "audio/ko/42_006.mp3",
+      "duration": 369.6,
+      "bytes": 2957420,
+      "title": "누가복음 6장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 41,
+      "bookName": "누가복음",
+      "bookNo": 42,
+      "chapter": 7,
+      "file": "audio/ko/42_007.mp3",
+      "duration": 389.4,
+      "bytes": 3115820,
+      "title": "누가복음 7장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 41,
+      "bookName": "누가복음",
+      "bookNo": 42,
+      "chapter": 8,
+      "file": "audio/ko/42_008.mp3",
+      "duration": 410.9,
+      "bytes": 3287852,
+      "title": "누가복음 8장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 41,
+      "bookName": "누가복음",
+      "bookNo": 42,
+      "chapter": 9,
+      "file": "audio/ko/42_009.mp3",
+      "duration": 440.5,
+      "bytes": 3524972,
+      "title": "누가복음 9장 · 후 목소리",
+      "added": "2026-12-22"
     }
   ]
 }
