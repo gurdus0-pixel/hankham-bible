@@ -2564,6 +2564,7 @@ body.rec-bar-on .toast{bottom:calc(214px + env(safe-area-inset-bottom));}
   function recRefreshChapterButtons(){
     var slots = $$('[data-listen]');
     for (var i = 0; i < slots.length; i++) slots[i].innerHTML = listenPanelHtml();
+    recUpdateBar();
   }
   function listenPanelHtml(){
     if (tts.lang === 'ko' && recAvailable(state.book, state.ch)){
@@ -2624,6 +2625,8 @@ body.rec-bar-on .toast{bottom:calc(214px + env(safe-area-inset-bottom));}
     return 1;
   }
   function recUpdateBar(){
+    var autoBtn = recEl('recAuto');
+    if (autoBtn) autoBtn.setAttribute('aria-pressed', tts.autoNext ? 'true' : 'false');
     var bar = recEl('recBar');
     if (!bar || !rec.active) return;
     bar.classList.toggle('playing', !!(rec.active && rec.playing && rec.audio && !rec.audio.paused));
@@ -2638,8 +2641,6 @@ body.rec-bar-on .toast{bottom:calc(214px + env(safe-area-inset-bottom));}
       var nxt = REC_RATES[(recRateIdx() + 1) % REC_RATES.length];
       rateBtn.setAttribute('aria-label', '재생 속도 ' + rec.rate.toFixed(1) + '배. 눌러서 ' + nxt.toFixed(1) + '배로 바꾸기');
     }
-    var autoBtn = recEl('recAuto');
-    if (autoBtn) autoBtn.setAttribute('aria-pressed', tts.autoNext ? 'true' : 'false');
   }
   function recShowBar(){
     var bar = recEl('recBar');
