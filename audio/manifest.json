@@ -2397,6 +2397,126 @@
       "bytes": 889388,
       "title": "디모데전서 4장 · 후 목소리",
       "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 53,
+      "bookName": "디모데전서",
+      "bookNo": 54,
+      "chapter": 5,
+      "file": "audio/ko/54_005.mp3",
+      "duration": 166.3,
+      "bytes": 1331564,
+      "title": "디모데전서 5장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 53,
+      "bookName": "디모데전서",
+      "bookNo": 54,
+      "chapter": 6,
+      "file": "audio/ko/54_006.mp3",
+      "duration": 167.3,
+      "bytes": 1339244,
+      "title": "디모데전서 6장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 54,
+      "bookName": "디모데후서",
+      "bookNo": 55,
+      "chapter": 1,
+      "file": "audio/ko/55_001.mp3",
+      "duration": 151.3,
+      "bytes": 1210796,
+      "title": "디모데후서 1장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 54,
+      "bookName": "디모데후서",
+      "bookNo": 55,
+      "chapter": 2,
+      "file": "audio/ko/55_002.mp3",
+      "duration": 187.5,
+      "bytes": 1500716,
+      "title": "디모데후서 2장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 54,
+      "bookName": "디모데후서",
+      "bookNo": 55,
+      "chapter": 3,
+      "file": "audio/ko/55_003.mp3",
+      "duration": 125.3,
+      "bytes": 1003436,
+      "title": "디모데후서 3장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 54,
+      "bookName": "디모데후서",
+      "bookNo": 55,
+      "chapter": 4,
+      "file": "audio/ko/55_004.mp3",
+      "duration": 150.1,
+      "bytes": 1201196,
+      "title": "디모데후서 4장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 55,
+      "bookName": "디도서",
+      "bookNo": 56,
+      "chapter": 1,
+      "file": "audio/ko/56_001.mp3",
+      "duration": 137.7,
+      "bytes": 1102700,
+      "title": "디도서 1장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 55,
+      "bookName": "디도서",
+      "bookNo": 56,
+      "chapter": 2,
+      "file": "audio/ko/56_002.mp3",
+      "duration": 105.8,
+      "bytes": 846956,
+      "title": "디도서 2장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 55,
+      "bookName": "디도서",
+      "bookNo": 56,
+      "chapter": 3,
+      "file": "audio/ko/56_003.mp3",
+      "duration": 120.6,
+      "bytes": 965228,
+      "title": "디도서 3장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 56,
+      "bookName": "빌레몬서",
+      "bookNo": 57,
+      "chapter": 1,
+      "file": "audio/ko/57_001.mp3",
+      "duration": 158.4,
+      "bytes": 1268204,
+      "title": "빌레몬서 1장 · 후 목소리",
+      "added": "2026-12-22"
     }
   ]
 }
