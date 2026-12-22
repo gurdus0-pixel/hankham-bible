@@ -1137,6 +1137,114 @@
       "bytes": 1832876,
       "title": "요한복음 21장 · 후 목소리",
       "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 43,
+      "bookName": "사도행전",
+      "bookNo": 44,
+      "chapter": 1,
+      "file": "audio/ko/44_001.mp3",
+      "duration": 210.3,
+      "bytes": 1683500,
+      "title": "사도행전 1장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 43,
+      "bookName": "사도행전",
+      "bookNo": 44,
+      "chapter": 2,
+      "file": "audio/ko/44_002.mp3",
+      "duration": 323.8,
+      "bytes": 2591468,
+      "title": "사도행전 2장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 43,
+      "bookName": "사도행전",
+      "bookNo": 44,
+      "chapter": 3,
+      "file": "audio/ko/44_003.mp3",
+      "duration": 200.3,
+      "bytes": 1602860,
+      "title": "사도행전 3장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 43,
+      "bookName": "사도행전",
+      "bookNo": 44,
+      "chapter": 4,
+      "file": "audio/ko/44_004.mp3",
+      "duration": 241.4,
+      "bytes": 1931948,
+      "title": "사도행전 4장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 43,
+      "bookName": "사도행전",
+      "bookNo": 44,
+      "chapter": 5,
+      "file": "audio/ko/44_005.mp3",
+      "duration": 288.3,
+      "bytes": 2307500,
+      "title": "사도행전 5장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 43,
+      "bookName": "사도행전",
+      "bookNo": 44,
+      "chapter": 6,
+      "file": "audio/ko/44_006.mp3",
+      "duration": 113.7,
+      "bytes": 910316,
+      "title": "사도행전 6장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 43,
+      "bookName": "사도행전",
+      "bookNo": 44,
+      "chapter": 7,
+      "file": "audio/ko/44_007.mp3",
+      "duration": 429.8,
+      "bytes": 3438956,
+      "title": "사도행전 7장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 43,
+      "bookName": "사도행전",
+      "bookNo": 44,
+      "chapter": 8,
+      "file": "audio/ko/44_008.mp3",
+      "duration": 254.6,
+      "bytes": 2037932,
+      "title": "사도행전 8장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 43,
+      "bookName": "사도행전",
+      "bookNo": 44,
+      "chapter": 9,
+      "file": "audio/ko/44_009.mp3",
+      "duration": 306.2,
+      "bytes": 2450348,
+      "title": "사도행전 9장 · 후 목소리",
+      "added": "2026-12-22"
     }
   ]
 }
