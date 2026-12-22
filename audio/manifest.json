@@ -69,6 +69,138 @@
       "bytes": 1120556,
       "title": "창세기 5장 · 후 목소리",
       "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 39,
+      "bookName": "마태복음",
+      "bookNo": 40,
+      "chapter": 1,
+      "file": "audio/ko/40_001.mp3",
+      "duration": 166.2,
+      "bytes": 1330220,
+      "title": "마태복음 1장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 39,
+      "bookName": "마태복음",
+      "bookNo": 40,
+      "chapter": 2,
+      "file": "audio/ko/40_002.mp3",
+      "duration": 173.4,
+      "bytes": 1387628,
+      "title": "마태복음 2장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 39,
+      "bookName": "마태복음",
+      "bookNo": 40,
+      "chapter": 3,
+      "file": "audio/ko/40_003.mp3",
+      "duration": 129.5,
+      "bytes": 1036844,
+      "title": "마태복음 3장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 39,
+      "bookName": "마태복음",
+      "bookNo": 40,
+      "chapter": 4,
+      "file": "audio/ko/40_004.mp3",
+      "duration": 174.9,
+      "bytes": 1399724,
+      "title": "마태복음 4장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 39,
+      "bookName": "마태복음",
+      "bookNo": 40,
+      "chapter": 5,
+      "file": "audio/ko/40_005.mp3",
+      "duration": 328.6,
+      "bytes": 2629676,
+      "title": "마태복음 5장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 39,
+      "bookName": "마태복음",
+      "bookNo": 40,
+      "chapter": 6,
+      "file": "audio/ko/40_006.mp3",
+      "duration": 268.7,
+      "bytes": 2150636,
+      "title": "마태복음 6장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 39,
+      "bookName": "마태복음",
+      "bookNo": 40,
+      "chapter": 7,
+      "file": "audio/ko/40_007.mp3",
+      "duration": 184.7,
+      "bytes": 1478444,
+      "title": "마태복음 7장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 39,
+      "bookName": "마태복음",
+      "bookNo": 40,
+      "chapter": 8,
+      "file": "audio/ko/40_008.mp3",
+      "duration": 236.2,
+      "bytes": 1890284,
+      "title": "마태복음 8장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 39,
+      "bookName": "마태복음",
+      "bookNo": 40,
+      "chapter": 9,
+      "file": "audio/ko/40_009.mp3",
+      "duration": 266.6,
+      "bytes": 2133356,
+      "title": "마태복음 9장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 39,
+      "bookName": "마태복음",
+      "bookNo": 40,
+      "chapter": 10,
+      "file": "audio/ko/40_010.mp3",
+      "duration": 285.6,
+      "bytes": 2285612,
+      "title": "마태복음 10장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 39,
+      "bookName": "마태복음",
+      "bookNo": 40,
+      "chapter": 11,
+      "file": "audio/ko/40_011.mp3",
+      "duration": 214.6,
+      "bytes": 1717484,
+      "title": "마태복음 11장 · 후 목소리",
+      "added": "2026-12-22"
     }
   ]
 }
