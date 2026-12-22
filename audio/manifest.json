@@ -321,6 +321,102 @@
       "bytes": 2754284,
       "title": "마태복음 21장 · 후 목소리",
       "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 39,
+      "bookName": "마태복음",
+      "bookNo": 40,
+      "chapter": 22,
+      "file": "audio/ko/40_022.mp3",
+      "duration": 266.1,
+      "bytes": 2129324,
+      "title": "마태복음 22장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 39,
+      "bookName": "마태복음",
+      "bookNo": 40,
+      "chapter": 23,
+      "file": "audio/ko/40_023.mp3",
+      "duration": 272.2,
+      "bytes": 2178284,
+      "title": "마태복음 23장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 39,
+      "bookName": "마태복음",
+      "bookNo": 40,
+      "chapter": 24,
+      "file": "audio/ko/40_024.mp3",
+      "duration": 321.3,
+      "bytes": 2571116,
+      "title": "마태복음 24장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 39,
+      "bookName": "마태복음",
+      "bookNo": 40,
+      "chapter": 25,
+      "file": "audio/ko/40_025.mp3",
+      "duration": 316.0,
+      "bytes": 2528492,
+      "title": "마태복음 25장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 39,
+      "bookName": "마태복음",
+      "bookNo": 40,
+      "chapter": 26,
+      "file": "audio/ko/40_026.mp3",
+      "duration": 499.5,
+      "bytes": 3996716,
+      "title": "마태복음 26장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 39,
+      "bookName": "마태복음",
+      "bookNo": 40,
+      "chapter": 27,
+      "file": "audio/ko/40_027.mp3",
+      "duration": 421.4,
+      "bytes": 3371564,
+      "title": "마태복음 27장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 39,
+      "bookName": "마태복음",
+      "bookNo": 40,
+      "chapter": 28,
+      "file": "audio/ko/40_028.mp3",
+      "duration": 133.9,
+      "bytes": 1072172,
+      "title": "마태복음 28장 · 후 목소리",
+      "added": "2026-12-22"
+    },
+    {
+      "lang": "ko",
+      "book": 40,
+      "bookName": "마가복음",
+      "bookNo": 41,
+      "chapter": 1,
+      "file": "audio/ko/41_001.mp3",
+      "duration": 271.6,
+      "bytes": 2173484,
+      "title": "마가복음 1장 · 후 목소리",
+      "added": "2026-12-22"
     }
   ]
 }
